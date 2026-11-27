@@ -9,6 +9,7 @@ publicFiles.push("tasks/olympiad-impulse-work.html", "tasks/olympiad-impulse-wor
 publicFiles.push("games/physics-station.html");
 publicFiles.push("tasks/lever-equilibrium.html", "tasks/lever-equilibrium.js");
 publicFiles.push("tasks/mechanical-energy.html", "tasks/mechanical-energy.js", "tasks/guided-practice.js", "tasks/guided-practice.css");
+publicFiles.push("tasks/momentum-practice.html", "tasks/momentum-practice.js", "tasks/momentum-force-graph.png", "tasks/guided-levels.css");
 publicFiles.push("tasks/impulse-work/index.html", "tasks/impulse-work/styles.css", "tasks/impulse-work/app.js", "tasks/impulse-work/portal-tracker.js", "tasks/impulse-work/assets/olympiad-1-21-1.jpg", "tasks/impulse-work/assets/olympiad-1-23-1.jpg");
 for (let number = 14; number <= 28; number += 1) publicFiles.push(`tasks/gromtseva-sr-${number}.html`);
 

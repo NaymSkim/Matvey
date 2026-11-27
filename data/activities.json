@@ -556,6 +556,21 @@
       "order": 74.7
     },
     {
+      "id": "momentum-practice",
+      "title": "Импульс · по шагам",
+      "subject": "Тренажёры",
+      "description": "12 задач на четырёх уровнях: импульс тела и силы, отскок, сцепление, график силы и закон сохранения в двух направлениях.",
+      "url": "tasks/momentum-practice.html",
+      "questionCount": 12,
+      "maxPoints": 0,
+      "difficulty": "От базового до сложного",
+      "verificationMode": "visit-only",
+      "cardState": "Практикум",
+      "gradeThresholds": { "5": 85, "4": 65, "3": 40, "2": 0 },
+      "published": true,
+      "order": 74.75
+    },
+    {
       "id": "olympiad-impulse-work",
       "title": "Олимпиадные задачи: импульс и работа",
       "subject": "Олимпиада",

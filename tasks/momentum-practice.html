@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142c4a">
+  <meta name="description" content="Импульс: 12 задач четырёх уровней с пошаговой проверкой, подсказками и рисовалкой.">
+  <title>Импульс · по шагам</title>
+  <link rel="stylesheet" href="drawing-board.css?v=1">
+  <link rel="stylesheet" href="guided-practice.css?v=1">
+  <link rel="stylesheet" href="guided-levels.css?v=1">
+  <style>
+    .hero:after { content: "p"; }
+  </style>
+  <script defer src="drawing-board.js?v=1"></script>
+  <script type="module" src="momentum-practice.js?v=1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">p</span><span>Физика<small>Импульс · по шагам</small></span></div>
+    <div class="top-progress"><div class="progress-copy"><span id="progress-text">Пройденные этапы</span><span id="progress-percent">0%</span></div><div class="progress-track" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div></div>
+    <div class="top-actions"><a class="quiet-link" href="../">К порталу</a><button class="quiet-button" id="reset-progress" type="button">Начать заново</button></div>
+  </header>
+  <div class="shell">
+    <details class="sidebar" open><summary>Задачи и уровни</summary><nav class="module-nav" id="module-nav" aria-label="Задачи по уровням"></nav></details>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Физика · 9 класс</p>
+        <h1>Импульс</h1>
+        <p>12 задач четырёх уровней. Сначала считаем импульс тела и силы, затем разбираем отскок, столкновения и движение в двух направлениях.</p>
+        <div class="hero-actions"><button class="hero-button board-open" type="button">✏️ Открыть черновик</button></div>
+      </section>
+      <div class="intro-card">
+        <p>После ошибки появится подсказка. После трёх ошибок можно открыть разбор. Прогресс сохраняется в этом браузере.</p>
+        <details class="reference">
+          <summary>Формулы и когда их применять</summary>
+          <ul>
+            <li>Импульс тела: <b>p</b> = m<b>v</b>. Импульс направлен туда же, куда скорость. Единица — кг·м/с.</li>
+            <li>Импульс постоянной силы: <b>J</b> = <b>F</b>Δt. Для переменной силы Jₓ равен площади под графиком Fₓ(t) со знаком. Единица — Н·с, то же самое, что кг·м/с.</li>
+            <li>Изменение импульса тела: Δ<b>p</b> = <b>J</b><sub>всех сил</sub>. Сначала выбери ось и учитывай знаки проекций.</li>
+            <li>Для системы тел: Δ<b>P</b> = <b>J</b><sub>внешний</sub>. Если суммарный внешний импульс равен нулю, <b>P</b> сохраняется.</li>
+            <li>Если тела сцепились, у них общая скорость: <b>v</b> = <b>P</b>/(m₁ + m₂). На плоскости можно отдельно записать уравнения для x и y.</li>
+          </ul>
+        </details>
+      </div>
+      <section class="workspace" id="workspace" aria-live="polite"></section>
+    </main>
+  </div>
+  <button id="board-fab" type="button" aria-label="Открыть черновик">✏️ Черновик</button>
+  <section id="board-panel" hidden></section>
+</body>
+</html>

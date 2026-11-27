@@ -77,9 +77,10 @@ export function startGuidedPractice({ problems, storageKey, renderProblemCard, t
     const step = problem.steps[run.index];
     const solved = run.statuses[run.index];
     const backButton = run.index > 0 ? `<button class="secondary-button" type="button" data-action="back">← Предыдущий этап</button>` : "";
+    const inputMode = step.signed ? "text" : "decimal";
     const content = solved
       ? `<div class="feedback good"><p><strong>${solved === "assisted" ? "Этап пройден с разбором." : "Верно."}</strong></p><p>${step.explain}</p></div><div class="step-actions">${backButton}<button class="primary-button" type="button" data-action="next">${run.index === problem.steps.length - 1 ? "Завершить задачу" : "Следующий этап →"}</button></div>`
-      : `${step.lead ? `<p class="step-support">${step.lead}</p>` : ""}<p class="step-prompt">${step.prompt}</p>${step.kind === "choice" ? `<div class="options" role="group" aria-label="Варианты ответа">${renderOptions(problem, run, step)}</div>` : `<label class="number-field"><input id="number-answer" type="text" inputmode="decimal" autocomplete="off" aria-label="Числовой ответ" placeholder="Введи число"><span>${step.unit}</span></label>`}<div class="step-actions">${backButton}<button class="primary-button" type="button" data-action="check">Проверить шаг</button><span class="subtle" id="attempt-note">Объяснение откроется после проверки.</span></div><div id="step-feedback" aria-live="polite"></div>`;
+      : `${step.lead ? `<p class="step-support">${step.lead}</p>` : ""}<p class="step-prompt">${step.prompt}</p>${step.kind === "choice" ? `<div class="options" role="group" aria-label="Варианты ответа">${renderOptions(problem, run, step)}</div>` : `<label class="number-field"><input id="number-answer" type="text" inputmode="${inputMode}" autocomplete="off" aria-label="Числовой ответ" placeholder="Введи число"><span>${step.unit}</span></label>`}<div class="step-actions">${backButton}<button class="primary-button" type="button" data-action="check">Проверить шаг</button><span class="subtle" id="attempt-note">Объяснение откроется после проверки.</span></div><div id="step-feedback" aria-live="polite"></div>`;
     return `<article class="step-card"><div class="step-header"><div><p class="eyebrow">${step.phase} · этап ${run.index + 1} из ${problem.steps.length}</p><h3>${step.label}</h3></div><span class="step-number">${solved ? "✓ Выполнено" : "Твой ход"}</span></div><div class="step-track" aria-hidden="true"><span style="width:${(run.index + (solved ? 1 : 0)) / problem.steps.length * 100}%"></span></div><div class="step-body">${content}</div></article>`;
   }
 
@@ -125,7 +126,7 @@ export function startGuidedPractice({ problems, storageKey, renderProblemCard, t
       if (!selected) { showFeedback("Сначала выбери ответ.", "hint"); return; }
       correct = Number(selected.dataset.option) === step.answer;
     } else {
-      const raw = document.getElementById("number-answer")?.value.trim().replace(",", ".") || "";
+      const raw = document.getElementById("number-answer")?.value.trim().replace(/[−–]/g, "-").replace(",", ".") || "";
       if (!raw) { showFeedback("Сначала введи число.", "hint"); return; }
       const value = Number(raw);
       if (!Number.isFinite(value)) { showFeedback("Введи число, например 0,5.", "hint"); return; }

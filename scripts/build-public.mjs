@@ -51,7 +51,7 @@ for (let number = 14; number <= 28; number += 1) {
   fs.copyFileSync(path.join(root, "tasks", name), path.join(dist, "tasks", name));
 }
 fs.copyFileSync(path.join(root, "tasks", "olympiad-impulse-work.js"), path.join(dist, "tasks", "olympiad-impulse-work.js"));
-for (const asset of ["lever-equilibrium.js", "mechanical-energy.js", "guided-practice.js", "guided-practice.css"]) {
+for (const asset of ["lever-equilibrium.js", "mechanical-energy.js", "momentum-practice.js", "momentum-force-graph.png", "guided-practice.js", "guided-practice.css", "guided-levels.css"]) {
   fs.copyFileSync(path.join(root, "tasks", asset), path.join(dist, "tasks", asset));
 }
 const olympiadAssets = path.join(root, "tasks", "olympiad-assets");
