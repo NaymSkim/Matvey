@@ -87,6 +87,57 @@
     .award span:first-child { text-align: center; font-size: 1.1rem; }
     .award strong, .award small { display: block; }
     .award small { font-size: .825rem; }
+    .day-finished {
+      width: min(360px, calc(100% - 28px)); max-height: calc(100dvh - 28px); overflow: auto;
+      padding: 20px 22px 22px; text-align: center; color: var(--ink); border: 1px solid #d5ae67;
+      border-radius: 18px; background: radial-gradient(ellipse at 50% 23%, #fff0bb, #fffcf1 63%);
+      box-shadow: 0 18px 66px #1e372745;
+    }
+    .day-finished::backdrop { background: #172e23a8; }
+    .day-finished h2 { margin: 1px 0 4px; font-size: clamp(1.45rem, 6vw, 1.8rem); }
+    .day-total { margin: 9px 0 14px; color: #3d5e4e; font-weight: 750; }
+    .day-total output { display: block; font-size: 2rem; font-weight: 900; line-height: 1; color: #29583e; }
+    .day-total span { display: block; margin-top: 3px; }
+    .day-finished .button { min-width: 148px; }
+    .lamp { position: relative; display: block; width: 122px; height: 133px; margin: 0 auto 5px; }
+    .lamp::before {
+      content: ""; position: absolute; inset: -11px -13px 6px; border-radius: 50%;
+      background: radial-gradient(ellipse, #ffd15cad 22%, #ffde79a8 45%, #ffed9e00 72%);
+    }
+    .lamp-glass {
+      position: absolute; width: 78px; height: 86px; left: 22px; top: 6px;
+      border: 2px solid #b97734; border-radius: 51% 51% 37% 37% / 47% 47% 50% 50%;
+      background: radial-gradient(ellipse at 33% 25%, #ffffff 0 8%, #fff9d0 16%, #ffda73 61%, #ecaa47 100%);
+      box-shadow: 0 0 19px #f5ad4591, inset 0 0 0 3px #fff2bc8a;
+    }
+    .lamp-spiral {
+      position: absolute; top: 52%; left: 50%; width: 37px; height: 7px; transform: translate(-50%, -50%);
+      border: 1px solid #a05a24; border-radius: 5px;
+      background: repeating-linear-gradient(110deg, #fffcce 0 3px, #c16f2c 3px 5px);
+      box-shadow: 0 0 13px 4px #fff08e;
+    }
+    .lamp-spiral::before, .lamp-spiral::after {
+      content: ""; position: absolute; top: 4px; width: 2px; height: 30px; background: #9a683f;
+      transform-origin: top;
+    }
+    .lamp-spiral::before { left: 1px; transform: rotate(-15deg); }
+    .lamp-spiral::after { right: 1px; transform: rotate(15deg); }
+    .lamp-socket {
+      position: absolute; left: 40px; top: 86px; width: 42px; height: 31px;
+      border: 2px solid #677669; border-radius: 3px 3px 10px 10px;
+      background: repeating-linear-gradient(-8deg, #7d8d82 0 2px, #cad1c7 2px 6px, #9faea2 6px 8px);
+    }
+    .lamp-socket::after {
+      content: ""; position: absolute; left: 10px; right: 10px; bottom: -7px; height: 6px;
+      border-radius: 0 0 4px 4px; background: #526559;
+    }
+    .day-finished[open] .lamp::before { animation: lamp-warmup .55s ease-out both; }
+    .day-finished[open] .lamp-glass { animation: lamp-light .55s ease-out both; }
+    @keyframes lamp-warmup { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: scale(1); } }
+    @keyframes lamp-light { from { filter: saturate(.3) brightness(.84); } to { filter: saturate(1) brightness(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .day-finished[open] .lamp::before, .day-finished[open] .lamp-glass { animation: none; }
+    }
     .panel h2 { font-size: clamp(1.4rem, 3vw, 1.85rem); line-height: 1.15; letter-spacing: -.04em; }
     .meta { margin: 0 0 7px; color: #445f3b; font-size: .875rem; font-weight: 800; }
     .muted { color: var(--muted); }
@@ -355,6 +406,15 @@
       </div>
     </div>
   </main>
+  <dialog class="day-finished" id="day-finished" aria-labelledby="day-finished-title" aria-describedby="day-finished-total">
+    <div class="lamp" aria-hidden="true">
+      <span class="lamp-glass"><span class="lamp-spiral"></span></span>
+      <span class="lamp-socket"></span>
+    </div>
+    <h2 id="day-finished-title"></h2>
+    <p class="day-total" id="day-finished-total"><output id="day-finished-count"></output><span>Дней завершено</span></p>
+    <form method="dialog"><button class="button primary" type="submit" autofocus>Продолжить</button></form>
+  </dialog>
   <script>
     "use strict";
 
@@ -1710,6 +1770,16 @@
       return chapters[day].levels.every((level, number) => entry(start + number).step === 2);
     }
 
+    function completedDays() {
+      return chapters.filter((chapter, day) => dayDone(day)).length;
+    }
+
+    function showDayCompletion(day) {
+      ui["day-finished-title"].textContent = "День " + (day + 1) + " завершён!";
+      ui["day-finished-count"].textContent = completedDays();
+      ui["day-finished"].showModal?.();
+    }
+
     function nextInDay(day) {
       const start = day * levelsPerDay;
       const unfinished = chapters[day].levels.findIndex((level, number) => entry(start + number).step < 2);
@@ -1843,7 +1913,7 @@
     function drawChecklist() {
       const visits = new Set(state.visits);
       const checkedIn = chapters.filter((chapter, day) => visits.has(state.started + day)).length;
-      const completed = chapters.filter((chapter, day) => dayDone(day)).length;
+      const completed = completedDays();
       ui["checklist-summary"].textContent = "Заходы " + checkedIn + "/10 · Завершено " + completed + "/10";
       const dayButtons = chapters.map((chapter, day) => {
         const date = state.started + day;
@@ -1970,8 +2040,12 @@
       }
       if (correct) {
         draw(formulaStep ? "Формула подошла. Теперь подставь данные." : "");
-        if (run.step === 2) ui.result.focus();
-        else ui.choices.querySelector("input").focus();
+        if (run.step === 2) {
+          ui.result.focus();
+          if (dayDone(mission.day)) showDayCompletion(mission.day);
+        } else {
+          ui.choices.querySelector("input").focus();
+        }
         return;
       }
       feedback(formulaStep ? "Попробуй другую формулу. Какая из них связывает данные и искомую величину?" : "Проверь подстановку и попробуй ещё раз.", "retry");
