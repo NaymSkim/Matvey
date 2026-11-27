@@ -6,7 +6,19 @@ export function parsePracticeEvent(row) {
   const gravity = url.pathname.endsWith("/tasks/free-fall-gravity.html");
   const friction = url.pathname.endsWith("/tasks/friction.html");
   const impulseWork = url.pathname.endsWith("/tasks/impulse-work/index.html");
+  const station = url.pathname.endsWith("/games/physics-station.html");
   const standaloneMatch = /\/tasks\/gromtseva-sr-(1[4-8])\.html$/.exec(url.pathname);
+  if (station) {
+    const task = url.searchParams.get("task") || "";
+    const result = url.searchParams.get("correct");
+    if (url.searchParams.get("practice") !== "check" || !/^[1-5]-[1-2]$/.test(task) ||
+        (result !== "0" && result !== "1")) return null;
+    return {
+      source: "physics-station", kind: "check", task, correct: result === "1",
+      hinted: url.searchParams.get("hint") === "1",
+      answer: (url.searchParams.get("answer") || "").slice(0, 120), at: row.visited_at,
+    };
+  }
   if (!gravity && !friction && !impulseWork && !standaloneMatch) return null;
   const source = gravity ? "gravity" : friction ? "friction" : impulseWork ? "impulse-work" : `sr-${standaloneMatch[1]}`;
   const kind = url.searchParams.get("practice");

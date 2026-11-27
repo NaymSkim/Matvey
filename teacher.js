@@ -41,7 +41,7 @@ const localDateTimeValue = (value) => {
   return local.toISOString().slice(0, 16);
 };
 const activityItem = (id) => catalog.find((item) => item.id === id);
-const activityName = (id) => activityItem(id)?.title || id;
+const activityName = (id) => id === "physics-station" ? "Физическая станция" : activityItem(id)?.title || id;
 const activityOrder = (id) => activityItem(id)?.order ?? Number.MAX_SAFE_INTEGER;
 const questionLabel = (id) => {
   const match = /^(?:v(\d+)-)?q(\d+)$/.exec(id || "");
@@ -49,6 +49,7 @@ const questionLabel = (id) => {
   return `${match[1] ? `Вариант ${match[1]} · ` : ""}задание ${match[2]}`;
 };
 const activityHref = (id, questionId = "") => {
+  if (id === "physics-station") return new URL("games/physics-station.html?preview=teacher", document.baseURI).href;
   const item = activityItem(id);
   if (!item?.url) return "./";
   const url = new URL(item.url, document.baseURI);
@@ -226,11 +227,17 @@ function renderResults(rows, student, standalone, practice, friction, impulseWor
 }
 
 function practiceActivityId(event) {
+  if (event.source === "physics-station") return event.source;
   return event.source === "gravity" ? "free-fall-gravity" : event.source === "friction" ? "friction" : event.source === "impulse-work" ? "impulse-work" : `gromtseva-${event.source}`;
 }
 
 function practiceQuestion(event) {
   if (event.kind !== "check") return "";
+  if (event.source === "physics-station") {
+    const [day, step] = event.task.split("-");
+    const hint = event.hinted ? " · с подсказкой" : "";
+    return `День ${day} · ${step === "1" ? "выбор формулы" : "решение задачи"}${hint}`;
+  }
   if (event.source === "impulse-work") {
     const task = impulseWorkTasks.find((item) => item.id === event.task);
     const stage = { analysis: "анализ", conversion: "перевод в СИ", formula: "формула", result: "ответ" }[event.stage];
@@ -251,7 +258,7 @@ function practiceQuestion(event) {
 function practiceQuestionHref(activityId, event) {
   if (event.kind !== "check") return activityHref(activityId);
   const url = new URL(activityHref(activityId));
-  url.hash = `task-${event.task}`;
+  url.hash = event.source === "physics-station" ? `day-${event.task.split("-")[0]}` : `task-${event.task}`;
   return url.href;
 }
 

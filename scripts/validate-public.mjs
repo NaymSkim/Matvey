@@ -6,6 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const forbiddenFiles = ["answers.private.json", ".env", ".env.local"];
 const publicFiles = ["index.html", "guides.html", "games.html", "teacher.html", "task.html", "portal.js", "guides.js", "games.js", "teacher.js", "task-page.js", "tracker.js", "config.js", "styles.css", "guides/fizika-9-klass-oge.pdf", "guides/fizika-9-klass-oge-preview.png", "games/formula-blitz.html", "games/field.html", "games/goldberg.html", "games/alchemy.html", "games/pressure-duel.html", "games/physics-detective.html"];
 publicFiles.push("tasks/olympiad-impulse-work.html", "tasks/olympiad-impulse-work.js", "tasks/drawing-board.css", "tasks/drawing-board.js");
+publicFiles.push("games/physics-station.html");
 publicFiles.push("tasks/lever-equilibrium.html", "tasks/lever-equilibrium.js");
 publicFiles.push("tasks/mechanical-energy.html", "tasks/mechanical-energy.js", "tasks/guided-practice.js", "tasks/guided-practice.css");
 publicFiles.push("tasks/impulse-work/index.html", "tasks/impulse-work/styles.css", "tasks/impulse-work/app.js", "tasks/impulse-work/portal-tracker.js", "tasks/impulse-work/assets/olympiad-1-21-1.jpg", "tasks/impulse-work/assets/olympiad-1-23-1.jpg");
@@ -18,6 +19,7 @@ for (const file of publicFiles) {
   if (!fs.existsSync(path.join(root, file))) throw new Error(`Отсутствует публичный файл: ${file}`);
 }
 const gamesPage = fs.readFileSync(path.join(root, "games.html"), "utf8");
+if (!gamesPage.includes('href="games/physics-station.html"')) throw new Error("Нет ссылки на «Физическую станцию» в разделе игр.");
 if (!gamesPage.includes('href="games/formula-blitz.html"')) throw new Error("Нет ссылки на «Формульный блиц» в разделе игр.");
 const formulaBlitz = fs.readFileSync(path.join(root, "games", "formula-blitz.html"), "utf8");
 if (!formulaBlitz.includes("Формульный блиц") || !formulaBlitz.includes('id="arcade-app"') || /__ARCADE_DATA__|__KATEX_CSS__|__KATEX_JS__/.test(formulaBlitz)) {
