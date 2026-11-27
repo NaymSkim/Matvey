@@ -188,7 +188,13 @@
     .route-option:disabled { cursor: default; color: #476252; }
     .route-status { flex: 0 0 auto; }
     .next-note, #sync-status { margin-top: 12px; font-size: .875rem; }
+    .signal-log { list-style: none; display: grid; gap: 7px; padding: 0; margin: 9px 0 0; }
+    .signal-log li { padding: 7px 10px; border-radius: 9px; color: #315743; background: #e8f4e8; }
+    .signal-log strong { display: block; }
+    .signal-heading { margin-top: 14px; font-size: 1rem; }
     .result p + p { margin-top: 7px; }
+    .result-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 9px; }
+    .result-actions a { margin-top: 0; }
     @media (max-width: 780px) {
       .hero .scene { aspect-ratio: 1.85; }
       .hero h1 { font-size: clamp(2.25rem, 9vw, 3.25rem); }
@@ -213,8 +219,8 @@
     <section class="hero" id="station" aria-labelledby="episode-title">
       <div class="hero-copy">
         <p class="meta" id="hero-day">День 1 из 5</p>
-        <h1 id="episode-title">Тележка у станции</h1>
-        <p class="lead" id="station-lead">В лесной лаборатории погас свет. Доставь аккумулятор и проверь энергию тележки.</p>
+        <h1 id="episode-title">Станция погасла</h1>
+        <p class="lead" id="station-lead">Из-за ручья пришли три коротких сигнала. Станция погасла. Доставь запасной аккумулятор, чтобы узнать, кто вышел на связь.</p>
         <a class="button primary hero-action" id="hero-action" href="#mission">Начать миссию</a>
       </div>
       <figure class="scene">
@@ -253,7 +259,10 @@
           <p id="result-solution"></p>
           <p id="result-story"></p>
           <p id="result-next" class="muted"></p>
-          <a href="#station">Посмотреть на станцию</a>
+          <div class="result-actions">
+            <button class="button primary" type="button" id="next-mission" hidden>Следующая миссия</button>
+            <a href="#station">Посмотреть на станцию</a>
+          </div>
         </div>
       </section>
 
@@ -276,6 +285,9 @@
             <div><dt>Всего проверок</dt><dd id="attempt-count"></dd></div>
             <div><dt>Подсказки открыты</dt><dd id="hint-count"></dd></div>
           </dl>
+          <h3 class="signal-heading">Находки</h3>
+          <p class="muted" id="clues-empty">Здесь появятся зацепки из пройденных миссий.</p>
+          <ul class="signal-log" id="signal-log"></ul>
           <p class="muted" id="save-status" role="status">Прогресс хранится в этом браузере.</p>
           <p class="muted" id="sync-status" role="status" hidden></p>
         </section>
@@ -287,8 +299,8 @@
 
     const missions = [
       {
-        id: "light", icon: "🔋", title: "Тележка у станции", topic: "Кинетическая энергия", scene: "Свет на станции погас",
-        story: "В лесной лаборатории погас свет. Ты везёшь запасной аккумулятор на тележке. Проверь её кинетическую энергию перед въездом.",
+        id: "light", icon: "🔋", title: "Станция погасла", topic: "Кинетическая энергия", scene: "Свет на станции погас",
+        story: "Из-за ручья пришли три коротких сигнала. Станция погасла. Ты везёшь запасной аккумулятор. На въезде табличка: «Запишите кинетическую энергию тележки».",
         given: [["Масса тележки с грузом", "2 кг"], ["Скорость", "3 м/с"]],
         formulas: ["Eₖ = mv", "Eₖ = mv² / 2", "Eₖ = mgh"], formula: 1,
         formulaHint: "Энергия движения зависит от массы и квадрата скорости. Не забудь про деление на 2.",
@@ -296,64 +308,69 @@
         answers: ["6 Дж", "18 Дж", "9 Дж"], right: 2,
         hint: "Сначала возведи скорость 3 м/с в квадрат, затем умножь на массу и раздели на 2.",
         solution: "Eₖ = 2 · 3² / 2 = 9 Дж.",
-        reward: "Аккумулятор на месте. В домике зажёгся свет, и теперь можно осмотреть пульт.",
+        reward: "Аккумулятор на месте. Пульт ожил и показал запись: «...у ручья...». Остаток сообщения слышен только через направленную антенну.",
+        clue: ["9 Дж на въезде", "Эта энергия движения понадобится у пульта."],
         restored: "Окна станции зажглись"
       },
       {
-        id: "radio", icon: "📻", title: "Груз у радиопульта", topic: "Механическая энергия", scene: "Пульт без питания",
-        story: "Резервная деталь для пульта едет вверх по наклонной дорожке. Она одновременно движется и находится выше пола.",
-        given: [["Кинетическая энергия", "6 Дж"], ["Потенциальная энергия относительно пола", "14 Дж"]],
+        id: "radio", icon: "📻", title: "Запись в эфире", topic: "Механическая энергия", scene: "Сообщение обрывается",
+        story: "Чтобы настроить привод антенны, пульт просит найти полную механическую энергию тележки на контрольной отметке. Она движется с той же скоростью, что на въезде. Датчик уже измерил её потенциальную энергию.",
+        given: [["Кинетическая энергия из журнала", "9 Дж"], ["Потенциальная энергия над нижней отметкой", "16 Дж"]],
         formulas: ["Eₘ = Eₖ + Eₚ", "Eₘ = Eₚ − Eₖ", "Eₘ = Eₖ · Eₚ"], formula: 0,
         formulaHint: "Полная механическая энергия включает энергию движения и энергию положения.",
-        question: "Сколько механической энергии у груза в этот момент?",
-        answers: ["8 Дж", "20 Дж", "84 Дж"], right: 1,
-        hint: "Обе энергии уже даны в джоулях. Подставь 6 Дж и 14 Дж в выбранную формулу.",
-        solution: "Eₘ = 6 + 14 = 20 Дж.",
-        reward: "Деталь добралась до пульта. Радио зашипело, а Лесная станция начала готовить антенну.",
-        restored: "Радиопульт ожил"
+        question: "Сколько механической энергии у тележки на отметке?",
+        answers: ["7 Дж", "25 Дж", "144 Дж"], right: 1,
+        hint: "Возьми 9 Дж из журнала и 16 Дж с датчика. Оба числа уже в джоулях.",
+        solution: "Eₘ = 9 + 16 = 25 Дж.",
+        reward: "Пульт запомнил энергию контрольного прогона. На корпусе антенны есть инструкция: «Подними каретку, пока её потенциальная энергия не сравняется с этой отметкой».",
+        clue: ["25 Дж для привода", "По этой энергии можно вычислить высоту старта."],
+        restored: "Энергия привода найдена"
       },
       {
-        id: "lanterns", icon: "🏮", title: "Фонарь на крыльце", topic: "Потенциальная энергия", scene: "На крыльце темно",
-        story: "Чтобы осветить путь к антенне, подними большой фонарь с пола на крюк. На крюке фонарь будет неподвижен.",
-        given: [["Масса фонаря", "3 кг"], ["Высота над полом", "2 м"], ["Ускорение свободного падения g", "10 Н/кг"]],
-        formulas: ["Eₚ = mv² / 2", "Eₚ = mg / h", "Eₚ = mgh"], formula: 2,
-        formulaHint: "Чем массивнее груз и чем выше он поднят, тем больше его потенциальная энергия.",
-        question: "Какова потенциальная энергия фонаря на крюке относительно пола?",
-        answers: ["60 Дж", "15 Дж", "30 Дж"], right: 0,
-        hint: "Перемножь массу, ускорение свободного падения и высоту.",
-        solution: "Eₚ = 3 · 10 · 2 = 60 Дж.",
-        reward: "Фонарь освещает дорожку. Теперь видно, где проходит спуск к мастерской.",
-        restored: "Фонарь освещает дорожку"
+        id: "lanterns", icon: "🏮", title: "Метка под фонарём", topic: "Потенциальная энергия", scene: "Нужно выставить высоту старта",
+        story: "Под фонарём у станции видны отметки высоты. Выбери, на какой из них закрепить каретку, чтобы перед спуском у неё было 25 Дж потенциальной энергии относительно нижней точки.",
+        given: [["Масса каретки", "2 кг"], ["Энергия из журнала", "25 Дж"], ["Ускорение свободного падения g", "10 Н/кг"]],
+        formulas: ["h = Eₚ / m", "h = mg / Eₚ", "h = Eₚ / (mg)"], formula: 2,
+        formulaHint: "Начни с Eₚ = mgh и вырази высоту h.",
+        question: "На какой высоте закрепить каретку?",
+        answers: ["1,25 м", "0,8 м", "2,5 м"], right: 0,
+        hint: "Раздели 25 Дж на произведение 2 кг и 10 Н/кг.",
+        solution: "h = 25 / (2 · 10) = 1,25 м.",
+        reward: "Каретка на нужной отметке. Сигнал повторился. Теперь сквозь шум слышно слово «мост».",
+        clue: ["Старт на высоте 1,25 м", "Каретка ждёт на стартовой отметке. В эфире слышно слово «мост»."],
+        restored: "Каретка закреплена"
       },
       {
-        id: "shed", icon: "🛠️", title: "Спуск к мастерской", topic: "Сохранение энергии", scene: "Тележка ждёт на спуске",
-        story: "Отпусти тележку с запчастями с верхней точки гладкого спуска. Считай, что сопротивлением движению можно пренебречь, а высоту внизу принять за ноль.",
-        given: [["Кинетическая энергия в начале", "0 Дж"], ["Потенциальная энергия в начале", "80 Дж"], ["Потенциальная энергия внизу", "0 Дж"]],
+        id: "shed", icon: "🛠️", title: "Испытание спуска", topic: "Сохранение энергии", scene: "Каретка ждёт на спуске",
+        story: "Каретка стоит на найденной отметке 1,25 м. Перед запуском выясни, с какой кинетической энергией она достигнет нижней точки. Трением пренебрегаем, за ноль высоты берём нижнюю точку.",
+        given: [["Кинетическая энергия в начале", "0 Дж"], ["Потенциальная энергия на отметке", "25 Дж"], ["Потенциальная энергия внизу", "0 Дж"]],
         formulas: ["Eₖ + Eₚ = 0", "Eₖ + Eₚ = const", "Eₖ = const"], formula: 1,
         formulaHint: "Энергия положения превращается в энергию движения. Подумай, какая величина сохраняется.",
         question: "Какой будет кинетическая энергия внизу спуска?",
-        answers: ["40 Дж", "0 Дж", "80 Дж"], right: 2,
+        answers: ["12,5 Дж", "0 Дж", "25 Дж"], right: 2,
         hint: "В начале вся механическая энергия была потенциальной. Внизу вся она станет кинетической.",
-        solution: "Eₘ = 0 + 80 = 80 Дж. Внизу Eₚ = 0, поэтому Eₖ = 80 Дж.",
-        reward: "Запчасти доставлены. Осталось испытать подвижную каретку антенны.",
-        restored: "Запчасти у мастерской"
+        solution: "Eₘ = 0 + 25 = 25 Дж. Внизу Eₚ = 0, поэтому Eₖ = 25 Дж.",
+        reward: "Энергия у нижней точки найдена. Остался один ввод: блок наведения просит указать скорость каретки на входе.",
+        clue: ["25 Дж внизу спуска", "Это кинетическая энергия, по которой нужно найти скорость."],
+        restored: "Спуск рассчитан"
       },
       {
-        id: "antenna", icon: "📡", title: "Первый сигнал", topic: "Скорость и энергия", scene: "Антенна ждёт проверки",
-        story: "На горизонтальном стенде каретка поворачивает антенну. Высота каретки принята за ноль, так что вся её механическая энергия — кинетическая.",
-        given: [["Масса каретки", "2 кг"], ["Кинетическая энергия каретки", "36 Дж"]],
+        id: "antenna", icon: "📡", title: "Кто на связи?", topic: "Скорость и энергия", scene: "Антенна ждёт запуска",
+        story: "Каретка внизу спуска запускает поворот антенны. Блок наведения просит указать её скорость. Возьми кинетическую энергию из предыдущей миссии и введи ответ.",
+        given: [["Масса каретки", "2 кг"], ["Кинетическая энергия из журнала", "25 Дж"]],
         formulas: ["v = √(2Eₖ / m)", "v = 2Eₖ / m", "v = √(Eₖ / 2m)"], formula: 0,
         formulaHint: "Из Eₖ = mv² / 2 сначала вырази v², затем извлеки квадратный корень.",
         question: "С какой скоростью движется каретка?",
-        answers: ["36 м/с", "3 м/с", "6 м/с"], right: 2,
-        hint: "Подставь 36 Дж и 2 кг. Под корнем получится 36.",
-        solution: "v = √(2 · 36 / 2) = √36 = 6 м/с.",
-        reward: "Антенна повернулась. Из леса пришло сообщение: «Лесная станция, слышим вас!»",
-        restored: "Первый сигнал принят"
+        answers: ["25 м/с", "2,5 м/с", "5 м/с"], right: 2,
+        hint: "Подставь 25 Дж и 2 кг. Под корнем получится 25.",
+        solution: "v = √(2 · 25 / 2) = √25 = 5 м/с.",
+        reward: "Антенна повернулась. «Лесная станция, это датчик у моста. Вода поднялась выше метки». Теперь ты знаешь, кто подавал сигнал. Станция включает предупреждение у тропы.",
+        clue: ["Источник сигнала найден", "Три коротких импульса подавал датчик уровня воды у моста."],
+        restored: "Сигнал расшифрован"
       }
     ];
 
-    const storageKey = "physics-station:energy:v1";
+    const storageKey = "physics-station:forest-signal:v1";
     const dayLength = 86_400_000;
     const zone = "Europe/Moscow";
     const calendar = new Intl.DateTimeFormat("en-CA", { timeZone: zone, year: "numeric", month: "numeric", day: "numeric" });
@@ -370,9 +387,6 @@
     let active = preview ? 0 : availableToday;
     if (requestedDay && Number(requestedDay[1]) - 1 <= availableToday) {
       active = Number(requestedDay[1]) - 1;
-    } else if (entry(active).step === 2) {
-      const unfinished = missions.findIndex((mission, index) => index <= availableToday && entry(index).step < 2);
-      if (unfinished >= 0) active = unfinished;
     }
 
     let selected = null;
@@ -418,9 +432,14 @@
       return state.entries[id] ??= { step: 0, attempts: [0, 0], hints: [false, false], ended: null };
     }
 
+    function calendarLimit() {
+      return Math.min(missions.length - 1, Math.max(0, today - state.started));
+    }
+
     function lastAvailable() {
       if (preview) return missions.length - 1;
-      return Math.min(missions.length - 1, Math.max(0, today - state.started));
+      const unfinished = missions.findIndex((mission, index) => entry(index).step < 2);
+      return unfinished < 0 ? missions.length - 1 : Math.min(calendarLimit(), unfinished);
     }
 
     function dayLabel(index) {
@@ -503,8 +522,18 @@
       drawJournal();
     }
 
+    function openMission(index) {
+      if (index > lastAvailable()) return;
+      if (index !== active) {
+        active = index;
+        draw();
+      }
+      ui["hero-action"].focus();
+    }
+
     function drawRoute() {
       const available = lastAvailable();
+      const scheduled = preview ? missions.length - 1 : calendarLimit();
       const completed = missions.filter((mission, index) => entry(index).step === 2).length;
       const focusedIndex = document.activeElement?.dataset.routeIndex;
       ui["progress-count"].textContent = completed + " из " + missions.length;
@@ -527,29 +556,24 @@
         status.className = "route-status";
         const done = entry(index).step === 2;
         status.dataset.done = String(done);
-        status.textContent = done ? "Готово" : index > available ? dayLabel(index) : index === available && !preview ? "Сегодня" : "Открыта";
+        status.textContent = done ? "Готово" : index > scheduled ? dayLabel(index) : index > available ? "По порядку" : "Открыта";
         button.append(icon, name, status);
-        button.addEventListener("click", () => {
-          if (index === active) {
-            ui["hero-action"].focus();
-            return;
-          }
-          active = index;
-          draw();
-          ui["hero-action"].focus();
-        });
+        button.addEventListener("click", () => openMission(index));
         row.append(button);
         return row;
       }));
       if (focusedIndex !== undefined) ui.route.querySelector('[data-route-index="' + focusedIndex + '"]')?.focus();
       ui["next-note"].textContent = preview ? "Просмотр преподавателя · открыты все миссии."
-        : available < missions.length - 1 ? "Следующая миссия откроется " + dayLabel(available + 1) + "."
-        : completed === missions.length ? "Все миссии пройдены!" : "Все миссии открыты.";
+        : completed === missions.length ? "Все миссии пройдены!"
+        : available < scheduled ? "Пройди открытую миссию, чтобы продолжить расследование."
+        : scheduled < missions.length - 1 ? "Следующий день откроется " + dayLabel(scheduled + 1) + "."
+        : "Миссии можно пройти по порядку.";
+      const following = active + 1;
+      ui["next-mission"].hidden = entry(active).step !== 2 || following > available;
       if (entry(active).step === 2) {
-        const next = active + 1;
-        ui["result-next"].textContent = next >= missions.length ? "Это финальная миссия сезона."
-          : next <= available ? "Следующая миссия открыта в маршруте."
-          : "Возвращайся " + dayLabel(next) + " за новой миссией.";
+        ui["result-next"].textContent = following >= missions.length ? "Расследование завершено."
+          : following <= available ? "Можешь продолжить расследование."
+          : "Следующая зацепка откроется " + dayLabel(following) + ".";
       }
     }
 
@@ -562,7 +586,19 @@
       const word = count % 100 >= 11 && count % 100 <= 14 ? "дней" : count % 10 === 1 ? "день" : [2, 3, 4].includes(count % 10) ? "дня" : "дней";
       ui["journal-summary"].textContent = preview ? "Эти попытки открыты только для просмотра."
         : "На станции: " + count + " " + word + ".";
+      const clues = missions.filter((mission, index) => entries[index].step === 2).map(mission => {
+        const item = document.createElement("li");
+        const title = document.createElement("strong");
+        const detail = document.createElement("span");
+        [title.textContent, detail.textContent] = mission.clue;
+        item.append(title, detail);
+        return item;
+      });
+      ui["clues-empty"].hidden = clues.length > 0;
+      ui["signal-log"].replaceChildren(...clues);
     }
+
+    ui["next-mission"].addEventListener("click", () => openMission(active + 1));
 
     ui.choices.addEventListener("change", event => {
       selected = Number(event.target.value);
