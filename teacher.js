@@ -235,8 +235,9 @@ function practiceQuestion(event) {
   if (event.kind !== "check") return "";
   if (event.source === "physics-station") {
     const [day, step] = event.task.split("-");
+    const level = event.level ? ` · уровень ${event.level}` : "";
     const hint = event.hinted ? " · с подсказкой" : "";
-    return `День ${day} · ${step === "1" ? "выбор формулы" : "решение задачи"}${hint}`;
+    return `День ${day}${level} · ${step === "1" ? "выбор формулы" : "решение задачи"}${hint}`;
   }
   if (event.source === "impulse-work") {
     const task = impulseWorkTasks.find((item) => item.id === event.task);
@@ -258,7 +259,12 @@ function practiceQuestion(event) {
 function practiceQuestionHref(activityId, event) {
   if (event.kind !== "check") return activityHref(activityId);
   const url = new URL(activityHref(activityId));
-  url.hash = event.source === "physics-station" ? `day-${event.task.split("-")[0]}` : `task-${event.task}`;
+  if (event.source === "physics-station") {
+    const [day] = event.task.split("-");
+    url.hash = event.level ? `day-${day}-level-${event.level}` : `day-${day}`;
+  } else {
+    url.hash = `task-${event.task}`;
+  }
   return url.href;
 }
 
