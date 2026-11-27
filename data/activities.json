@@ -600,6 +600,35 @@
       "order": 75
     },
     {
+      "id": "mechanical-energy",
+      "title": "Механическая энергия · по шагам",
+      "subject": "Тренажёры",
+      "description": "12 задач на четырёх уровнях: энергия движения, высоты и пружины, закон сохранения, работа трения и несколько участков пути.",
+      "url": "tasks/mechanical-energy.html",
+      "questionCount": 12,
+      "maxPoints": 0,
+      "difficulty": "От базового до сложного",
+      "verificationMode": "visit-only",
+      "cardState": "Практикум",
+      "gradeThresholds": { "5": 85, "4": 65, "3": 40, "2": 0 },
+      "published": true,
+      "order": 75.1
+    },
+    {
+      "id": "energy-homework",
+      "title": "Домашняя работа · механическая энергия",
+      "subject": "Домашнее задание",
+      "description": "12 задач по возрастанию сложности: от расчёта энергии по одной формуле до превращений энергии и движения с трением. Одна пересдача.",
+      "url": "task.html?activity=energy-homework",
+      "questionCount": 12,
+      "maxPoints": 24,
+      "difficulty": "От базового до сложного",
+      "verificationMode": "server-graded",
+      "gradeThresholds": { "5": 85, "4": 65, "3": 40, "2": 0 },
+      "published": true,
+      "order": 75.2
+    },
+    {
       "id": "olympiad-physics",
       "title": "Олимпиадная физика",
       "subject": "Олимпиада",

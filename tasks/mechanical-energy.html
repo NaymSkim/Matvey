@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142c4a">
+  <meta name="description" content="Механическая энергия: 12 задач четырёх уровней с проверкой шагов, рисовалкой и домашней работой.">
+  <title>Механическая энергия · по шагам</title>
+  <link rel="stylesheet" href="drawing-board.css?v=1">
+  <link rel="stylesheet" href="guided-practice.css?v=1">
+  <style>
+    .hero:after { content: "E"; }
+    .hero-button { text-decoration: none; }
+    .workspace, .step-card, .done-card { scroll-margin-top: 105px; }
+    .module-level { grid-column: 1 / -1; margin: 9px 5px 0; color: var(--muted); font-size: .73rem; font-weight: 850; }
+    .module-nav { max-height: calc(100dvh - 245px); overflow: auto; }
+    .states { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 14px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: #f8fbff; }
+    .states span { font-size: .86rem; font-weight: 750; }
+    .states span + span::before { content: "→"; margin-right: 16px; color: var(--blue); }
+    .reference summary { cursor: pointer; color: var(--blue); font-weight: 800; }
+    .reference ul { margin-bottom: 0; padding-left: 1.3em; }
+    .sidebar > summary { cursor: pointer; }
+    @media (min-width: 901px) {
+      .sidebar { display: block; }
+      .sidebar > summary { display: none; }
+    }
+    @media (max-width: 900px) {
+      .sidebar > summary { padding: 10px 13px; color: var(--blue); font-weight: 800; }
+      .module-nav { max-height: 300px; }
+    }
+    @media (max-height: 540px) {
+      .module-nav { max-height: 45vh; }
+    }
+  </style>
+  <script defer src="drawing-board.js?v=1"></script>
+  <script type="module" src="mechanical-energy.js?v=1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">E</span><span>Физика<small>Энергия · по шагам</small></span></div>
+    <div class="top-progress"><div class="progress-copy"><span id="progress-text">Пройденные этапы</span><span id="progress-percent">0%</span></div><div class="progress-track" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div></div>
+    <div class="top-actions"><a class="quiet-link" href="../">К порталу</a><button class="quiet-button" id="reset-progress" type="button">Начать заново</button></div>
+  </header>
+  <div class="shell">
+    <details class="sidebar" open><summary>Задачи и уровни</summary><nav class="module-nav" id="module-nav" aria-label="Задачи по уровням"></nav></details>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Физика · 9 класс</p>
+        <h1>Механическая энергия</h1>
+        <p>12 задач четырёх уровней: от энергии движения, поднятого тела и пружины до задач с несколькими участками пути и трением.</p>
+        <div class="hero-actions"><button class="hero-button board-open" type="button">✏️ Открыть черновик</button><a class="hero-button" href="../task.html?activity=energy-homework">Домашняя работа →</a></div>
+      </section>
+      <div class="intro-card">
+        <p>После ошибки появится подсказка. После трёх ошибок можно открыть разбор. Прогресс сохраняется в этом браузере.</p>
+        <details class="reference">
+          <summary>Формулы и когда их применять</summary>
+          <ul>
+            <li>Кинетическая энергия движения: E<sub>к</sub> = mv²/2.</li>
+            <li>Потенциальная энергия тела вблизи Земли: E<sub>п, тяж</sub> = mgh. Высоту h отсчитываем от выбранного нуля.</li>
+            <li>Потенциальная энергия пружины: E<sub>п, упр</sub> = kx²/2. x — изменение длины относительно естественной длины.</li>
+            <li>Механическая энергия E<sub>мех</sub> — сумма кинетической и всех учитываемых потенциальных энергий.</li>
+            <li>Если работу совершают только силы, уже учтённые через потенциальные энергии, E<sub>мех</sub> сохраняется. При трении или внешней тяге учитывай работу этих сил: ΔE<sub>мех</sub> = A<sub>прочих сил</sub>.</li>
+            <li>Теорема о кинетической энергии: ΔE<sub>к</sub> = A<sub>всех сил</sub>.</li>
+          </ul>
+        </details>
+      </div>
+      <section class="workspace" id="workspace" aria-live="polite"></section>
+    </main>
+  </div>
+  <button id="board-fab" type="button" aria-label="Открыть черновик">✏️ Черновик</button>
+  <section id="board-panel" hidden></section>
+</body>
+</html>
