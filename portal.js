@@ -1,7 +1,7 @@
 import { PhysicsTracker } from "./tracker.js";
 import { getSupabaseClient, invokeFunction } from "./supabase-client.js";
 
-const state = { activities: [], progress: new Map(), topic: "Все", student: null, client: null, serverOffsetMs: 0 };
+const state = { activities: [], progress: new Map(), topic: "Все", showCompleted: false, student: null, client: null, serverOffsetMs: 0 };
 const portalEntryId = crypto.randomUUID();
 const fingerprintKey = "physics-portal-device-v1";
 const ui = {
@@ -9,6 +9,7 @@ const ui = {
   template: document.querySelector("#activity-template"),
   search: document.querySelector("#search"),
   filters: document.querySelector("#topic-filters"),
+  completedToggle: document.querySelector("#completed-toggle"),
   empty: document.querySelector("#empty-panel"),
   dialog: document.querySelector("#student-dialog"),
   form: document.querySelector("#student-form"),
@@ -124,15 +125,27 @@ function renderFilters() {
   }));
 }
 
+function isCompleted(activity) {
+  return activity.verificationMode === "server-graded" && Boolean(state.progress.get(activity.id)?.bestRun);
+}
+
 function renderActivities() {
   const query = ui.search.value.trim().toLocaleLowerCase("ru");
-  const filtered = state.activities.filter((item) => {
+  const matching = state.activities.filter((item) => {
     const topicMatches = state.topic === "Все" || item.subject === state.topic;
     const text = `${item.title} ${item.subject} ${item.description}`.toLocaleLowerCase("ru");
     return topicMatches && (!query || text.includes(query));
   });
+  const completed = state.student ? state.activities.filter(isCompleted).length : 0;
+  ui.completedToggle.hidden = completed === 0;
+  ui.completedToggle.textContent = `${state.showCompleted ? "Скрыть" : "Показать"} завершённые (${completed})`;
+  ui.completedToggle.setAttribute("aria-pressed", String(state.showCompleted));
+  const filtered = matching.filter((item) => state.showCompleted || !state.student || !isCompleted(item));
   ui.grid.replaceChildren(...filtered.map((activity) => activityCard(activity)));
   ui.empty.hidden = filtered.length !== 0;
+  ui.empty.textContent = matching.length && completed && !state.showCompleted
+    ? "Все подходящие работы уже завершены. Нажми «Показать завершённые», чтобы открыть их."
+    : "По этому запросу работ пока нет.";
   updateSummary();
 }
 
@@ -284,10 +297,12 @@ async function restoreStudent() {
 }
 
 ui.search.addEventListener("input", renderActivities);
+ui.completedToggle.addEventListener("click", () => { state.showCompleted = !state.showCompleted; renderActivities(); });
 ui.change.addEventListener("click", async () => {
   if (state.client) await state.client.auth.signOut();
   state.student = null;
   state.progress.clear();
+  state.showCompleted = false;
   ui.pill.hidden = true;
   ui.change.hidden = true;
   resetPersonalization();

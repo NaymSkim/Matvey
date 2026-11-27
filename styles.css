@@ -70,6 +70,8 @@ h1 { margin-bottom: 19px; font: 400 clamp(3.3rem, 7.4vw, 6.5rem)/.92 Georgia, "T
 .filter-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 25px 0 20px; }
 .filter-button { min-height: 37px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255,255,255,.7); color: var(--muted); cursor: pointer; font-size: .83rem; }
 .filter-button.active { border-color: var(--ink); background: var(--ink); color: white; }
+.completed-toggle { display: block; min-height: 37px; margin: -5px 0 20px; padding: 0; border: 0; background: transparent; color: var(--blue); cursor: pointer; font-size: .86rem; font-weight: 760; text-decoration: underline; text-underline-offset: 3px; }
+.completed-toggle:hover { color: var(--accent-dark); }
 .activity-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
 .activity-card { display: flex; min-height: 330px; flex-direction: column; padding: 25px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); box-shadow: 0 9px 26px rgba(18,35,26,.05); }
 .activity-card[data-mode="visit-only"] { background: linear-gradient(145deg, var(--surface), #f8faf7); }
