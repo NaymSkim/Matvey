@@ -259,6 +259,32 @@ for (const file of ["lever_homework_source.json", "energy_homework_source.json"]
   }], answers);
 }
 
+const workEnergySource = JSON.parse(fs.readFileSync(path.join(workspace, "work_energy_homework_source.json"), "utf8"));
+for (const homework of workEnergySource) {
+  const questions = [];
+  const answers = [];
+  const problemGroups = homework.problems.map((problem, index) => {
+    const id = `p${index + 1}`;
+    const questionIds = problem.steps.map((step, position) => {
+      const questionId = `${id}-s${position + 1}`;
+      const kind = step.kind === "number" ? "numeric" : step.kind;
+      questions.push({
+        id: questionId, title: step.label, prompt: step.prompt, kind, points: 1, scored: true,
+        ...(step.palette ? { palette: step.palette } : { unit: step.unit, signed: step.signed }),
+      });
+      answers.push({
+        variantId: "default", questionId, matcherType: kind,
+        expected: step.answer, tolerance: step.tolerance || 0, points: 1,
+        solutionHtml: cleanHtml(step.explain),
+      });
+      return questionId;
+    });
+    const { title, level, prompt, plot } = problem;
+    return { id, title, level, prompt, questionIds, ...(plot ? { plot } : {}) };
+  });
+  addActivity(homework.activityId, [{ id: "default", title: homework.title, maxPoints: questions.length, problemGroups, questions }], answers);
+}
+
 fs.writeFileSync(privateFile, JSON.stringify(privateAnswers, null, 2) + "\n", { mode: 0o600 });
 fs.chmodSync(privateFile, 0o600);
 

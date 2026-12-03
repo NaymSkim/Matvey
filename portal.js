@@ -172,6 +172,8 @@ function activityCard(activity) {
   card.querySelector(".activity-description").textContent = activity.description;
   const count = activity.verificationMode === "visit-only"
     ? `${activity.questionCount} ${plural(activity.questionCount, "задача", "задачи", "задач")}`
+    : activity.problemCount
+      ? `${activity.problemCount} ${plural(activity.problemCount, "задача", "задачи", "задач")} · ${activity.maxPoints} ${plural(activity.maxPoints, "балл", "балла", "баллов")}`
     : activity.maxPoints === 0
       ? `${activity.questionCount} ${plural(activity.questionCount, "вопрос", "вопроса", "вопросов")} · без оценки`
       : `${activity.questionCount} ${plural(activity.questionCount, "вопрос", "вопроса", "вопросов")} · ${activity.maxPoints} ${plural(activity.maxPoints, "балл", "балла", "баллов")}`;

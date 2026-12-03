@@ -1,4 +1,5 @@
 import { PhysicsTracker } from "./tracker.js";
+import { buildFormulaInput, formulaTokens, setFormulaTokens } from "./formula-input.js";
 
 const params = new URLSearchParams(location.search);
 const activityId = params.get("activity") || "";
@@ -233,17 +234,7 @@ function controlFor(question) {
       label.append(select); wrapper.append(label);
     });
   } else if (question.kind === "formula") {
-    wrapper.className = "formula-control";
-    const output = document.createElement("output"); output.className = "formula-output"; output.dataset.formulaOutput = "";
-    const palette = document.createElement("div"); palette.className = "formula-palette";
-    question.palette.forEach((token) => {
-      const button = document.createElement("button"); button.type = "button"; button.textContent = token;
-      button.addEventListener("click", () => { const tokens = JSON.parse(output.dataset.tokens || "[]"); tokens.push(token); output.dataset.tokens = JSON.stringify(tokens); output.textContent = tokens.join(" "); });
-      palette.append(button);
-    });
-    const undo = document.createElement("button"); undo.type = "button"; undo.className = "formula-clear"; undo.textContent = "Очистить";
-    undo.addEventListener("click", () => { output.dataset.tokens = "[]"; output.textContent = ""; });
-    wrapper.append(output, palette, undo);
+    buildFormulaInput(wrapper, question.palette);
   } else if (question.kind === "ungraded-text") {
     wrapper.className = "text-control";
     const textarea = document.createElement("textarea"); textarea.rows = 5; textarea.maxLength = 4000; textarea.placeholder = "Запишите ответ для обсуждения с преподавателем";
@@ -251,7 +242,7 @@ function controlFor(question) {
     wrapper.append(textarea, note);
   } else {
     wrapper.className = "numeric-control";
-    const input = document.createElement("input"); input.type = "text"; input.inputMode = "decimal"; input.placeholder = "Введите ответ";
+    const input = document.createElement("input"); input.type = "text"; input.inputMode = question.signed ? "text" : "decimal"; input.placeholder = "Введите ответ";
     const unit = document.createElement("span"); unit.textContent = question.unit || "";
     wrapper.append(input, unit);
   }
@@ -261,9 +252,9 @@ function controlFor(question) {
 function answerFrom(control, question) {
   if (question.kind === "choice" || question.kind === "graph") return control.querySelector("input:checked")?.value || "";
   if (question.kind === "match") return [...control.querySelectorAll("select")].map((select) => select.value);
-  if (question.kind === "formula") return JSON.parse(control.querySelector("output").dataset.tokens || "[]");
+  if (question.kind === "formula") return formulaTokens(control);
   if (question.kind === "ungraded-text") return control.querySelector("textarea")?.value.trim() || "";
-  return control.querySelector("input")?.value.trim().replace(",", ".") || "";
+  return control.querySelector("input")?.value.trim().replace(/[−–—]/g, "-").replace(",", ".") || "";
 }
 
 function teacherAnswerText(question, answer) {
@@ -281,6 +272,7 @@ function teacherAnswerText(question, answer) {
       return `${question.rows?.[index] || index + 1} — ${label || value}`;
     }).join("; ");
   }
+  if (answer.matcherType === "formula" && Array.isArray(expected)) return expected.join(" или ");
   if (Array.isArray(expected)) return expected.join(" ");
   const unit = question.unit ? ` ${question.unit}` : "";
   const tolerance = answer.matcherType === "numeric" && Number(answer.tolerance) > 0 ? ` (допуск ±${answer.tolerance})` : "";
@@ -330,10 +322,7 @@ function showStudentChoice(control, question, attempt) {
   } else if (question.kind === "match" && Array.isArray(attempt.answer)) {
     [...control.querySelectorAll("select")].forEach((select, index) => { select.value = String(attempt.answer[index] ?? ""); });
   } else if (question.kind === "formula") {
-    const output = control.querySelector("output");
-    const tokens = Array.isArray(attempt.answer) ? attempt.answer : [];
-    output.dataset.tokens = JSON.stringify(tokens);
-    output.textContent = tokens.join(" ");
+    setFormulaTokens(control, Array.isArray(attempt.answer) ? attempt.answer : []);
   } else if (question.kind === "ungraded-text") control.querySelector("textarea").value = String(attempt.answer ?? "");
   else control.querySelector("input").value = String(attempt.answer ?? "");
 }
@@ -349,16 +338,52 @@ function appendStudentAnswer(card, question, attempt) {
   card.append(panel);
 }
 
+function renderHomeworkPlot() {
+  const figure = document.createElement("figure");
+  figure.className = "homework-plot";
+  const graph = document.createElement("img");
+  graph.src = "tasks/work-energy-velocity-homework.png";
+  graph.alt = "График vₓ(t): линейное изменение от −6 м/с при t = 0 с до 2 м/с при t = 4 с.";
+  figure.append(graph);
+  return figure;
+}
+
 function renderQuestions(questions) {
   ui.list.replaceChildren(); answered.clear();
+  const grouping = selectedVariant.problemGroups;
+  const sections = new Map();
+  grouping?.forEach((problem, index) => {
+    const section = document.createElement("section");
+    section.className = "homework-problem";
+    const level = document.createElement("p");
+    level.className = "eyebrow";
+    level.textContent = problem.level;
+    const title = document.createElement("h2");
+    title.id = `problem-${problem.id}`;
+    title.textContent = `${index + 1}. ${problem.title}`;
+    section.setAttribute("aria-labelledby", title.id);
+    const prompt = document.createElement("p");
+    prompt.className = "question-prompt";
+    prompt.textContent = problem.prompt;
+    section.append(level, title, prompt);
+    if (problem.plot === "kinetic-velocity") section.append(renderHomeworkPlot());
+    problem.questionIds.forEach((id, position) => sections.set(id, { section, position }));
+    ui.list.append(section);
+  });
   questions.forEach((question, index) => {
+    const group = sections.get(question.id);
     const card = ui.template.content.firstElementChild.cloneNode(true);
     card.dataset.questionId = question.id;
     card.id = `question-${question.id}`;
-    card.querySelector(".question-number").textContent = `Задание ${index + 1}`;
+    card.querySelector(".question-number").textContent = group ? `Шаг ${group.position + 1} из 3` : `Задание ${index + 1}`;
     card.querySelector(".question-points").textContent = question.scored ? `${question.points} балл${question.points === 1 ? "" : "а"}` : "Без оценки";
     card.querySelector("h2").textContent = question.title || question.prompt;
     if (question.title && question.prompt) { const prompt = document.createElement("p"); prompt.className = "question-prompt"; prompt.textContent = question.prompt; card.querySelector("h2").after(prompt); }
+    if (group) {
+      const heading = document.createElement("h3");
+      heading.textContent = card.querySelector("h2").textContent;
+      card.querySelector("h2").replaceWith(heading);
+    }
     if (question.diagram) {
       const markup = diagramMarkup(question.diagram);
       if (markup) { const diagram = document.createElement("div"); diagram.className = "question-diagram"; diagram.innerHTML = markup; card.querySelector(".question-control").before(diagram); }
@@ -374,11 +399,17 @@ function renderQuestions(questions) {
       appendTeacherAnswer(card, question);
     } else {
       if (!question.scored) check.textContent = "Сохранить ответ";
+      else if (group) check.textContent = "Зафиксировать ответ";
       check.addEventListener("click", async () => {
         if (!currentAccess().isOpen) { updateDeadline(); return; }
         const answer = answerFrom(control, question);
         const feedback = card.querySelector(".question-feedback");
-        if (answer === "" || (Array.isArray(answer) && answer.some((value) => !value))) { feedback.textContent = "Сначала введите ответ."; feedback.className = "question-feedback bad"; return; }
+        if (answer === "" || (Array.isArray(answer) && (!answer.length || answer.some((value) => !value)))) { feedback.textContent = "Сначала введите ответ."; feedback.className = "question-feedback bad"; return; }
+        if (group && question.kind === "numeric" && !Number.isFinite(Number(answer))) {
+          feedback.textContent = "Введи число, например −2,5.";
+          feedback.className = "question-feedback bad";
+          return;
+        }
         check.disabled = true; feedback.textContent = "Проверяем…"; feedback.className = "question-feedback";
         try {
           const result = await PhysicsTracker.submitAnswer(currentRun.id, question.id, answer);
@@ -389,7 +420,7 @@ function renderQuestions(questions) {
         } catch (error) { check.disabled = false; feedback.textContent = error.message; feedback.className = "question-feedback bad"; }
       });
     }
-    ui.list.append(card);
+    (group?.section || ui.list).append(card);
   });
 }
 
@@ -457,7 +488,7 @@ async function beginRun(startButton = null) {
     const heading = document.createElement("strong");
     heading.textContent = `${studentName ? `${studentName} · ` : ""}${isFourVariantControl() ? `${selectedVariant.title} · ${completedVariantCounts.get(selectedVariant.id) ? "пересдача" : "первая сдача"}` : currentRun.runNo === 1 ? "Первая сдача" : "Пересдача"}${selectedVariant.maxPoints === 0 ? " · без оценки" : ""}`;
     const description = document.createElement("span");
-    description.textContent = selectedVariant.maxPoints === 0 ? "Одна попытка на каждый вопрос. Ответы увидит преподаватель." : `Одна попытка на каждый вопрос · ${selectedVariant.maxPoints} ${pointsWord}`;
+    description.textContent = selectedVariant.maxPoints === 0 ? "Одна попытка на каждый вопрос. Ответы увидит преподаватель." : `Одна попытка на ${selectedVariant.problemGroups ? "каждый шаг" : "каждый вопрос"} · ${selectedVariant.maxPoints} ${pointsWord}`;
     ui.banner.replaceChildren(heading, description);
     renderQuestions(selectedVariant.questions);
     for (const attempt of currentRun.attempts || []) {
@@ -520,7 +551,12 @@ async function showSolutionsIfReleased() {
     ui.solutions.replaceChildren(eyebrow, heading);
     data.solutions.forEach((item) => {
       const article = document.createElement("article"); article.className = "solution-item";
-      const label = document.createElement("b"); label.textContent = item.questionId;
+      const label = document.createElement("b");
+      const problemIndex = selectedVariant.problemGroups?.findIndex(problem => problem.questionIds.includes(item.questionId)) ?? -1;
+      const step = selectedVariant.questions.find(question => question.id === item.questionId);
+      label.textContent = problemIndex >= 0 && step
+        ? `Задача ${problemIndex + 1} · ${step.title}`
+        : item.questionId;
       const body = document.createElement("div"); body.append(safeSolutionFragment(item.solutionHtml));
       article.append(label, body); ui.solutions.append(article);
     });
@@ -598,6 +634,7 @@ async function init() {
   activity = catalog.find((item) => item.id === activityId);
   content = await contentResponse.json();
   if (!activity) throw new Error("Работа отсутствует в каталоге.");
+  document.body.classList.toggle("grouped-homework", Boolean(content.variants[0]?.problemGroups));
   document.title = `${activity.title} · Физика`;
   ui.subject.textContent = activity.subject; ui.title.textContent = activity.title; ui.description.textContent = activity.description;
   if (teacherPreview) {

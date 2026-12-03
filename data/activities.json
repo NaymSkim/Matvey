@@ -644,6 +644,86 @@
       "order": 75.2
     },
     {
+      "id": "work-energy-practice",
+      "title": "Работа и энергия · по шагам",
+      "subject": "Тренажёры",
+      "description": "27 задач на трёх уровнях по работе силы тяжести, кинетической и потенциальной энергии. Собери формулу и сам вычисли результат.",
+      "url": "tasks/work-energy-practice.html",
+      "questionCount": 27,
+      "maxPoints": 0,
+      "cardState": "Практикум",
+      "difficulty": "Три уровня сложности",
+      "verificationMode": "visit-only",
+      "gradeThresholds": {
+        "5": 85,
+        "4": 65,
+        "3": 40,
+        "2": 0
+      },
+      "published": true,
+      "order": 75.3
+    },
+    {
+      "id": "gravity-work-homework",
+      "title": "Домашняя работа · работа силы тяжести",
+      "subject": "Домашнее задание",
+      "description": "9 задач на A = Fs cos(α), от подъёма и спуска до сложного маршрута. Формула, промежуточный расчёт и ответ.",
+      "problemCount": 9,
+      "url": "task.html?activity=gravity-work-homework",
+      "questionCount": 27,
+      "maxPoints": 27,
+      "difficulty": "Три уровня сложности",
+      "verificationMode": "server-graded",
+      "gradeThresholds": {
+        "5": 85,
+        "4": 65,
+        "3": 40,
+        "2": 0
+      },
+      "published": true,
+      "order": 75.4
+    },
+    {
+      "id": "kinetic-energy-homework",
+      "title": "Домашняя работа · кинетическая энергия",
+      "subject": "Домашнее задание",
+      "description": "9 задач на расчёт и сравнение кинетических энергий, чтение графика и работу равнодействующей.",
+      "problemCount": 9,
+      "url": "task.html?activity=kinetic-energy-homework",
+      "questionCount": 27,
+      "maxPoints": 27,
+      "difficulty": "Три уровня сложности",
+      "verificationMode": "server-graded",
+      "gradeThresholds": {
+        "5": 85,
+        "4": 65,
+        "3": 40,
+        "2": 0
+      },
+      "published": true,
+      "order": 75.5
+    },
+    {
+      "id": "potential-energy-homework",
+      "title": "Домашняя работа · потенциальная энергия",
+      "subject": "Домашнее задание",
+      "description": "9 задач на высоту, изменение нулевого уровня, энергию пружины и превращения энергии.",
+      "problemCount": 9,
+      "url": "task.html?activity=potential-energy-homework",
+      "questionCount": 27,
+      "maxPoints": 27,
+      "difficulty": "Три уровня сложности",
+      "verificationMode": "server-graded",
+      "gradeThresholds": {
+        "5": 85,
+        "4": 65,
+        "3": 40,
+        "2": 0
+      },
+      "published": true,
+      "order": 75.6
+    },
+    {
       "id": "olympiad-physics",
       "title": "Олимпиадная физика",
       "subject": "Олимпиада",

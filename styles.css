@@ -335,3 +335,25 @@ td { font-size: .88rem; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
+
+.formula-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.grouped-homework {
+  --ink: #142c4a;
+  --muted: #435a79;
+  --paper: #f3f6fb;
+  --line: #d6dfeb;
+  --accent: #335fd6;
+  --accent-dark: #254ebb;
+  --blue: #254ebb;
+  --blue-soft: #e8f0ff;
+  background: radial-gradient(circle at 90% 0%, #dfeaff, transparent 28rem), var(--paper);
+}
+.homework-problem { padding: clamp(15px, 3vw, 26px); border: 1px solid var(--line); border-radius: 16px; background: var(--surface); min-width: 0; }
+.homework-problem > h2 { margin: 0 0 8px; font: 400 1.55rem/1.25 Georgia, serif; }
+.homework-problem .question-card { padding: 16px 0 12px; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.homework-problem .question-card h3 { margin: 0 0 10px; font-size: 1.05rem; line-height: 1.35; }
+.homework-problem .question-head { margin-bottom: 8px; }
+.homework-problem .question-card:first-of-type { margin-top: 18px; }
+.homework-problem .formula-output { overflow-wrap: anywhere; }
+.homework-plot { margin: 16px 0; }
+.homework-plot img { display: block; max-width: 100%; height: auto; border-radius: 10px; }

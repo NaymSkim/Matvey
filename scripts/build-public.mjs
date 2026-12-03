@@ -6,7 +6,7 @@ import { build } from "esbuild";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
 const files = [
-  "index.html", "guides.html", "games.html", "teacher.html", "task.html", "styles.css", "config.js",
+  "index.html", "guides.html", "games.html", "teacher.html", "task.html", "styles.css", "config.js", "formula-input.js",
 ];
 
 fs.rmSync(dist, { recursive: true, force: true });
@@ -51,7 +51,11 @@ for (let number = 14; number <= 28; number += 1) {
   fs.copyFileSync(path.join(root, "tasks", name), path.join(dist, "tasks", name));
 }
 fs.copyFileSync(path.join(root, "tasks", "olympiad-impulse-work.js"), path.join(dist, "tasks", "olympiad-impulse-work.js"));
-for (const asset of ["lever-equilibrium.js", "mechanical-energy.js", "momentum-practice.js", "momentum-force-graph.png", "guided-practice.js", "guided-practice.css", "guided-levels.css"]) {
+for (const asset of [
+  "lever-equilibrium.js", "mechanical-energy.js", "momentum-practice.js", "momentum-force-graph.png",
+  "guided-practice.js", "guided-practice.css", "guided-levels.css",
+  "work-energy-practice.js", "work-energy-problems.js", "work-energy-velocity-practice.png", "work-energy-velocity-homework.png",
+]) {
   fs.copyFileSync(path.join(root, "tasks", asset), path.join(dist, "tasks", asset));
 }
 const olympiadAssets = path.join(root, "tasks", "olympiad-assets");

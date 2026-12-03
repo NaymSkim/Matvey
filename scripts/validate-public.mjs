@@ -10,6 +10,7 @@ publicFiles.push("games/physics-station.html");
 publicFiles.push("tasks/lever-equilibrium.html", "tasks/lever-equilibrium.js");
 publicFiles.push("tasks/mechanical-energy.html", "tasks/mechanical-energy.js", "tasks/guided-practice.js", "tasks/guided-practice.css");
 publicFiles.push("tasks/momentum-practice.html", "tasks/momentum-practice.js", "tasks/momentum-force-graph.png", "tasks/guided-levels.css");
+publicFiles.push("formula-input.js", "tasks/work-energy-practice.html", "tasks/work-energy-practice.js", "tasks/work-energy-problems.js", "tasks/work-energy-velocity-practice.png", "tasks/work-energy-velocity-homework.png");
 publicFiles.push("tasks/impulse-work/index.html", "tasks/impulse-work/styles.css", "tasks/impulse-work/app.js", "tasks/impulse-work/portal-tracker.js", "tasks/impulse-work/assets/olympiad-1-21-1.jpg", "tasks/impulse-work/assets/olympiad-1-23-1.jpg");
 for (let number = 14; number <= 28; number += 1) publicFiles.push(`tasks/gromtseva-sr-${number}.html`);
 
@@ -56,6 +57,16 @@ for (const activity of catalog.activities) {
     const maxPoints = Math.max(...payload.variants.map((variant) => Number(variant.maxPoints)));
     if (questionCount !== Number(activity.questionCount)) throw new Error(`Не совпадает число вопросов: ${activity.id}`);
     if (maxPoints !== Number(activity.maxPoints)) throw new Error(`Не совпадает максимум работы: ${activity.id}`);
+    if (activity.problemCount) for (const variant of payload.variants) {
+      const groups = variant.problemGroups;
+      if (!Array.isArray(groups) || groups.length !== activity.problemCount) throw new Error(`Не совпадает число задач: ${activity.id}`);
+      const ids = groups.flatMap(group => group.questionIds);
+      if (groups.some(group => group.questionIds.length !== 3 || !group.title || !group.prompt || !group.level)
+          || new Set(ids).size !== variant.questions.length || ids.length !== variant.questions.length
+          || variant.questions.some(question => !ids.includes(question.id))) {
+        throw new Error(`Неполная группировка этапов: ${activity.id}`);
+      }
+    }
     for (const variant of payload.variants) for (const question of variant.questions) {
       const key = `${activity.id}/${variant.id}/${question.id}`;
       if (publicQuestionKeys.has(key)) throw new Error(`Повторяющийся вопрос: ${key}`);

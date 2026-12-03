@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142c4a">
+  <meta name="description" content="Работа силы тяжести, кинетическая и потенциальная энергия: 27 задач трёх уровней.">
+  <title>Работа и энергия · по шагам</title>
+  <link rel="stylesheet" href="drawing-board.css?v=1">
+  <link rel="stylesheet" href="guided-practice.css?v=1">
+  <link rel="stylesheet" href="guided-levels.css?v=1">
+  <style>
+    .hero:after { content: "A"; }
+    #theme-nav { display: grid; gap: 6px; margin-bottom: 10px; }
+    #theme-nav button { text-align: left; padding: 8px 12px; }
+    #theme-nav [aria-pressed="true"] { background: var(--navy); color: white; }
+    .module-nav { max-height: calc(100dvh - 285px); }
+    .formula-output { display: block; min-height: 50px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); overflow-wrap: anywhere; }
+    .formula-palette, .formula-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .formula-palette button, .formula-clear { min-height: 40px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--navy); }
+    .formula-palette button:hover, .formula-clear:hover { background: #e9efff; }
+    .step-card button:disabled { cursor: default; opacity: .58; }
+    .practice-plot { margin: 12px 0 0; }
+    .practice-plot img { display: block; width: min(100%, 700px); height: auto; border-radius: 10px; }
+    @media (max-width: 900px) { .module-nav { max-height: 300px; } }
+  </style>
+  <script defer src="drawing-board.js?v=1"></script>
+  <script type="module" src="work-energy-practice.js?v=1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">A</span><span>Физика<small>Работа и энергия · по шагам</small></span></div>
+    <div class="top-progress"><div class="progress-copy"><span id="progress-text">Пройденные этапы</span><span id="progress-percent">0%</span></div><div class="progress-track" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div></div>
+    <div class="top-actions"><a class="quiet-link" href="../">К порталу</a><button class="quiet-button" id="reset-progress" type="button">Начать заново</button></div>
+  </header>
+  <div class="shell">
+    <details class="sidebar" open><summary>Темы, задачи и уровни</summary><nav id="theme-nav" aria-label="Темы"></nav><nav class="module-nav" id="module-nav" aria-label="Задачи по уровням"></nav></details>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Физика · 9 класс</p>
+        <h1>Работа и энергия</h1>
+        <p>27 задач от базового уровня до повышенного. Собирай формулы, определяй знаки и проверяй промежуточные расчёты.</p>
+        <div class="hero-actions"><button class="hero-button board-open" type="button">✏️ Открыть черновик</button><a class="hero-button" id="theme-homework" href="../task.html?activity=gravity-work-homework">ДЗ · работа силы тяжести</a></div>
+      </section>
+      <div class="intro-card">
+        <p>Собери выражение по частям или введи число. После каждой из первых двух ошибок появится новая подсказка. После третьей откроется разбор. Прогресс сохраняется в этом браузере.</p>
+        <details class="reference">
+          <summary>Формулы и когда их применять</summary>
+          <ul>
+            <li>Работа постоянной силы: A = Fs cos(α), где α — угол между силой и перемещением. Для силы тяжести F = mg.</li>
+            <li>Кинетическая энергия: Eₖ = mv²/2. Изменение Eₖ равно суммарной работе всех сил.</li>
+            <li>Потенциальная энергия тяжести: Eₚ = mgh. Высоту отсчитывают от выбранного нулевого уровня.</li>
+            <li>Энергия деформированной пружины: Eᵤ = kx²/2. x — изменение длины по сравнению с недеформированной пружиной.</li>
+          </ul>
+        </details>
+      </div>
+      <section class="workspace" id="workspace" aria-live="polite"></section>
+    </main>
+  </div>
+  <button id="board-fab" type="button" aria-label="Открыть черновик">✏️ Черновик</button>
+  <section id="board-panel" hidden></section>
+</body>
+</html>
