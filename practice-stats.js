@@ -12,7 +12,7 @@ export function parsePracticeEvent(row) {
     const task = url.searchParams.get("task") || "";
     const level = url.searchParams.get("level");
     const result = url.searchParams.get("correct");
-    if (url.searchParams.get("practice") !== "check" || !/^(10|[1-9])-[1-2]$/.test(task) ||
+    if (url.searchParams.get("practice") !== "check" || !/^(?:1[0-5]|[1-9])-[1-2]$/.test(task) ||
         (level !== null && !/^[1-3]$/.test(level)) ||
         (result !== "0" && result !== "1")) return null;
     return {
