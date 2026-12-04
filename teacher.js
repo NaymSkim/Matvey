@@ -133,8 +133,7 @@ function renderStudent(student) {
 
 function renderActivityAccess(settings, studentName = "") {
   ui.activityAccess.replaceChildren();
-  settings.filter((item) => activityItem(item.activityId)?.verificationMode === "server-graded")
-    .sort((a, b) => activityOrder(a.activityId) - activityOrder(b.activityId)).forEach((item) => {
+  [...settings].sort((a, b) => activityOrder(a.activityId) - activityOrder(b.activityId)).forEach((item) => {
     const row = document.createElement("article");
     row.className = "activity-access-row";
     const heading = document.createElement("div");
