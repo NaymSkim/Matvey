@@ -9,6 +9,7 @@ export function parsePracticeEvent(row) {
   const station = url.pathname.endsWith("/games/physics-station.html");
   const standaloneMatch = /\/tasks\/gromtseva-sr-(1[4-8])\.html$/.exec(url.pathname);
   if (station) {
+    if (url.searchParams.get("practice") === "open") return { source: "physics-station", kind: "open", at: row.visited_at };
     const task = url.searchParams.get("task") || "";
     const level = url.searchParams.get("level");
     const result = url.searchParams.get("correct");
@@ -35,6 +36,36 @@ export function parsePracticeEvent(row) {
   const result = url.searchParams.get("correct");
   if (result !== "0" && result !== "1") return null;
   return { source, kind, task, stage, correct: result === "1", answer: (url.searchParams.get("answer") || "").slice(0, 120), at: row.visited_at };
+}
+
+export function summarizeStation(rows) {
+  const days = Array.from({ length: 15 }, (_, index) => ({ day: index + 1, levels: [false, false, false], checks: 0, errors: 0, lastAt: null }));
+  let opens = 0;
+  let lastOpenAt = null;
+  for (const row of rows) {
+    const event = parsePracticeEvent(row);
+    if (!event || event.source !== "physics-station") continue;
+    if (event.kind === "open") {
+      opens += 1;
+      if (!lastOpenAt || event.at > lastOpenAt) lastOpenAt = event.at;
+      continue;
+    }
+    const [dayNumber, step] = event.task.split("-").map(Number);
+    const day = days[dayNumber - 1];
+    day.checks += 1;
+    if (!event.correct) day.errors += 1;
+    if (step === 2 && event.correct && event.level) day.levels[Number(event.level) - 1] = true;
+    if (!day.lastAt || event.at > day.lastAt) day.lastAt = event.at;
+  }
+  return {
+    opens,
+    lastOpenAt,
+    solved: days.reduce((sum, day) => sum + day.levels.filter(Boolean).length, 0),
+    completedDays: days.filter((day) => day.levels.every(Boolean)).length,
+    checks: days.reduce((sum, day) => sum + day.checks, 0),
+    errors: days.reduce((sum, day) => sum + day.errors, 0),
+    days,
+  };
 }
 
 export const impulseWorkTasks = [

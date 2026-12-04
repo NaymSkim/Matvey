@@ -2193,6 +2193,7 @@
     ui["level-picks"].append(...levelPicks);
     let selected = null;
     let sendAttempt = null;
+    let sendVisit = null;
     const earlyAttempts = [];
 
     function moscowDay(date = new Date()) {
@@ -2255,6 +2256,7 @@
       const newVisit = !state.visits.includes(today);
       if (newVisit) state.visits.push(today);
       save();
+      if (newVisit && sendVisit) sendVisit();
       return newVisit;
     }
 
@@ -2701,9 +2703,9 @@
               queue.shift();
               saveQueue();
             }
-            status.textContent = "Попытки видны преподавателю.";
+            status.textContent = "Заходы и попытки видны преподавателю.";
           } catch {
-            status.textContent = "Попытки ждут отправки преподавателю.";
+            status.textContent = "Заходы и попытки ждут отправки преподавателю.";
           } finally {
             sending = false;
           }
@@ -2717,6 +2719,12 @@
           void flush();
         };
 
+        sendVisit = () => {
+          queue.push({ id: crypto.randomUUID(), path: pageUrl.pathname + "?practice=open" });
+          saveQueue();
+          void flush();
+        };
+        sendVisit();
         earlyAttempts.splice(0).forEach(sendAttempt);
         window.addEventListener("online", () => void flush());
         document.addEventListener("visibilitychange", () => { if (!document.hidden) void flush(); });

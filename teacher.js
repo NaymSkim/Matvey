@@ -1,5 +1,5 @@
 import { APP_CONFIG, getSupabaseClient, invokeFunction } from "./supabase-client.js";
-import { impulseWorkTasks, parsePracticeEvent, summarizeImpulseWork, summarizeIndependent, summarizePractice, summarizeStandalone } from "./practice-stats.js";
+import { parsePracticeEvent, summarizeIndependent, summarizeStation } from "./practice-stats.js";
 
 const ui = {
   login: document.querySelector("#teacher-login"), dashboard: document.querySelector("#teacher-dashboard"),
@@ -9,14 +9,9 @@ const ui = {
   activityAccess: document.querySelector("#activity-access-list"),
   studentAdmin: document.querySelector("#student-admin"), results: document.querySelector("#results-body"),
   attempts: document.querySelector("#attempts-body"), noResults: document.querySelector("#no-results"),
-  practiceSummary: document.querySelector("#practice-summary"), practiceBody: document.querySelector("#practice-body"),
-  practiceStatus: document.querySelector("#practice-status"), independentSummary: document.querySelector("#independent-summary"),
-  frictionSummary: document.querySelector("#friction-summary"), frictionBody: document.querySelector("#friction-body"),
-  frictionStatus: document.querySelector("#friction-status"),
-  impulseWorkSummary: document.querySelector("#impulse-work-summary"), impulseWorkBody: document.querySelector("#impulse-work-body"),
-  impulseWorkStatus: document.querySelector("#impulse-work-status"),
+  stationSummary: document.querySelector("#station-summary"), stationBody: document.querySelector("#station-body"),
+  stationStatus: document.querySelector("#station-status"), independentSummary: document.querySelector("#independent-summary"),
   independentBody: document.querySelector("#independent-body"), independentStatus: document.querySelector("#independent-status"),
-  standaloneBody: document.querySelector("#standalone-body"),
   adminDialog: document.querySelector("#student-admin-dialog"), adminForm: document.querySelector("#student-admin-form"),
   adminError: document.querySelector("#student-admin-error"), codeDialog: document.querySelector("#code-dialog"),
   dashboardTitle: document.querySelector("#teacher-dashboard-title"), accessCopy: document.querySelector("#activity-access-copy"),
@@ -138,7 +133,8 @@ function renderStudent(student) {
 
 function renderActivityAccess(settings, studentName = "") {
   ui.activityAccess.replaceChildren();
-  [...settings].sort((a, b) => activityOrder(a.activityId) - activityOrder(b.activityId)).forEach((item) => {
+  settings.filter((item) => activityItem(item.activityId)?.verificationMode === "server-graded")
+    .sort((a, b) => activityOrder(a.activityId) - activityOrder(b.activityId)).forEach((item) => {
     const row = document.createElement("article");
     row.className = "activity-access-row";
     const heading = document.createElement("div");
@@ -190,81 +186,42 @@ function renderActivityAccess(settings, studentName = "") {
   });
 }
 
-function renderResults(rows, student, standalone, practice, friction, impulseWork) {
+function renderResults(rows, student) {
   ui.results.replaceChildren();
-  const standaloneById = new Map(standalone.works.map((work) => [`gromtseva-sr-${work.number}`, work]));
-  [...rows].sort((a, b) => activityOrder(a.activityId) - activityOrder(b.activityId)).forEach((item) => {
-    const activity = activityItem(item.activityId);
-    const selfCheck = standaloneById.get(item.activityId);
+  const gradedRows = rows.filter((item) => activityItem(item.activityId)?.verificationMode === "server-graded");
+  gradedRows.sort((a, b) => activityOrder(a.activityId) - activityOrder(b.activityId)).forEach((item) => {
     const tr = document.createElement("tr");
     const activityCell = document.createElement("td");
     activityCell.append(activityLink(item.activityId));
     tr.append(activityCell);
-    const values = activity?.verificationMode === "visit-only" && selfCheck
-      ? [`${selfCheck.visits} · ${date(selfCheck.lastAt || item.lastVisitAt)}`, `Вариант 1: ${selfCheck.solved[0]}/${selfCheck.number === 18 ? 4 : 3}; Вариант 2: ${selfCheck.solved[1]}/${selfCheck.number === 18 ? 4 : 3}`, `Без оценки · проверок: ${selfCheck.checks}`]
-      : item.activityId === "free-fall-gravity"
-        ? [`${practice.opens} · ${date(item.lastVisitAt)}`, "Без оценки", `Решено: ${practice.solved}/30 · проверок: ${practice.checks}`]
-        : item.activityId === "friction"
-          ? [`${friction.opens} · ${date(item.lastVisitAt)}`, "Без оценки", `Решено: ${friction.solved}/30 · проверок: ${friction.checks}`]
-        : item.activityId === "impulse-work"
-          ? [`${impulseWork.opens} · ${date(item.lastVisitAt)}`, "Без оценки", `Решено: ${impulseWork.solved}/10 · проверок: ${impulseWork.checks}`]
-        : [`${item.visitCount} · ${date(item.lastVisitAt)}`, activity?.verificationMode === "visit-only" ? "Без оценки" : runsLabel(item.runs), activity?.verificationMode === "visit-only" ? "Без оценки" : item.bestRun ? `${item.bestRun.variantId}: ${runLabel(item.bestRun)}` : "—"];
+    const values = [`${item.visitCount} · ${date(item.lastVisitAt)}`, runsLabel(item.runs), item.bestRun ? `${item.bestRun.variantId}: ${runLabel(item.bestRun)}` : "—"];
     values.forEach((value) => { const td = document.createElement("td"); td.textContent = value; tr.append(td); });
     const release = document.createElement("td");
-    if (activity?.verificationMode === "visit-only") release.textContent = "—";
-    else {
-      const releaseButton = button(item.solutionsReleasedAt ? "Открыты" : "Открыть", "secondary-button", async () => {
-        if (!student) return;
-        await teacherAction("release_solutions", { studentId: student.id, activityId: item.activityId });
-        await loadDashboard();
-      });
-      releaseButton.disabled = Boolean(item.solutionsReleasedAt);
-      release.append(releaseButton);
-    }
+    const releaseButton = button(item.solutionsReleasedAt ? "Открыты" : "Открыть", "secondary-button", async () => {
+      if (!student) return;
+      await teacherAction("release_solutions", { studentId: student.id, activityId: item.activityId });
+      await loadDashboard();
+    });
+    releaseButton.disabled = Boolean(item.solutionsReleasedAt);
+    release.append(releaseButton);
     tr.append(release); ui.results.append(tr);
   });
-  ui.noResults.hidden = rows.length !== 0;
-}
-
-function practiceActivityId(event) {
-  if (event.source === "physics-station") return event.source;
-  return event.source === "gravity" ? "free-fall-gravity" : event.source === "friction" ? "friction" : event.source === "impulse-work" ? "impulse-work" : `gromtseva-${event.source}`;
+  ui.noResults.hidden = gradedRows.length !== 0;
 }
 
 function practiceQuestion(event) {
   if (event.kind !== "check") return "";
-  if (event.source === "physics-station") {
-    const [day, step] = event.task.split("-");
-    const level = event.level ? ` · уровень ${event.level}` : "";
-    const hint = event.hinted ? " · с подсказкой" : "";
-    return `День ${day}${level} · ${step === "1" ? "выбор формулы" : "решение задачи"}${hint}`;
-  }
-  if (event.source === "impulse-work") {
-    const task = impulseWorkTasks.find((item) => item.id === event.task);
-    const stage = { analysis: "анализ", conversion: "перевод в СИ", formula: "формула", result: "ответ" }[event.stage];
-    return `${task?.title || event.task} · ${stage}`;
-  }
-  const parts = event.task.split("-").map(Number);
-  if (event.source === "gravity") {
-    const topics = ["Свободное падение", "Всемирное тяготение", "Ускорение свободного падения"];
-    return `${topics[parts[0] - 1]} · вариант ${parts[1]} · задание ${parts[2]}`;
-  }
-  if (event.source === "friction") {
-    const topics = ["Покой и скольжение", "Движение и работа", "Олимпиадные задачи"];
-    return `${topics[parts[0] - 1]} · вариант ${parts[1]} · задание ${parts[2]}`;
-  }
-  return `Вариант ${parts[0]} · задание ${parts[1]}`;
+  const [day, step] = event.task.split("-");
+  const level = event.level ? ` · уровень ${event.level}` : "";
+  const hint = event.hinted ? " · с подсказкой" : "";
+  return `День ${day}${level} · ${step === "1" ? "выбор формулы" : "решение задачи"}${hint}`;
 }
 
 function practiceQuestionHref(activityId, event) {
   if (event.kind !== "check") return activityHref(activityId);
   const url = new URL(activityHref(activityId));
-  if (event.source === "physics-station") {
-    const [day] = event.task.split("-");
-    url.hash = event.level ? `day-${day}-level-${event.level}` : `day-${day}`;
-  } else {
-    url.hash = `task-${event.task}`;
-  }
+  const [day] = event.task.split("-");
+  url.hash = event.level ? `day-${day}-level-${event.level}` : `day-${day}`;
   return url.href;
 }
 
@@ -272,10 +229,9 @@ function recentActions(data) {
   const actions = [];
   for (const visit of data.visits || []) {
     const event = parsePracticeEvent({ path: visit.path, visited_at: visit.createdAt });
-    if (event) {
-      const activityId = visit.activityId || practiceActivityId(event);
-      actions.push({ at: event.at, activityId, action: event.kind === "open" ? "Открыл работу" : "Проверил ответ", detail: event.kind === "open" ? "Самопроверка" : practiceQuestion(event), answer: event.answer, result: event.kind === "check" ? (event.correct ? "Верно" : "Неверно") : "", correct: event.kind === "check" ? event.correct : null, href: practiceQuestionHref(activityId, event) });
-    } else if (visit.activityId) actions.push({ at: visit.createdAt, activityId: visit.activityId, action: "Открыл работу", detail: "Страница работы", result: "" });
+    if (event?.source === "physics-station") {
+      actions.push({ at: event.at, activityId: "physics-station", action: event.kind === "open" ? "Зашёл в игру" : "Проверил ответ", detail: event.kind === "open" ? "Физическая станция" : practiceQuestion(event), answer: event.answer, result: event.kind === "check" ? (event.correct ? "Верно" : "Неверно") : "", correct: event.kind === "check" ? event.correct : null, href: practiceQuestionHref("physics-station", event) });
+    } else if (!event && visit.activityId && activityItem(visit.activityId)?.verificationMode === "server-graded") actions.push({ at: visit.createdAt, activityId: visit.activityId, action: "Открыл работу", detail: "Страница работы", result: "" });
   }
   for (const attempt of data.attempts || []) {
     actions.push({ at: attempt.createdAt, activityId: attempt.activityId, action: "Ответил", detail: questionLabel(attempt.questionId), questionId: attempt.questionId, answer: attempt.answerPreview, result: !attempt.graded ? "Открытый ответ" : attempt.correct ? `Верно · +${attempt.points}` : "Неверно", correct: attempt.graded ? attempt.correct : null });
@@ -310,54 +266,40 @@ function renderRecentActions(data) {
   }
 }
 
-function renderPractice(stats, source = "gravity") {
-  const summary = source === "friction" ? ui.frictionSummary : ui.practiceSummary;
-  const body = source === "friction" ? ui.frictionBody : ui.practiceBody;
-  const activityId = source === "friction" ? "friction" : "free-fall-gravity";
-  summary.replaceChildren(
-    summaryCard("Открытий", String(stats.opens)),
-    summaryCard("Решено задач", `${stats.solved} / 30`),
+function renderStation(stats) {
+  ui.stationSummary.replaceChildren(
+    summaryCard("Заходов", String(stats.opens)),
+    summaryCard("Пройдено уровней", `${stats.solved} / 45`),
+    summaryCard("Завершено дней", `${stats.completedDays} / 15`),
     summaryCard("Проверок", String(stats.checks)),
-    summaryCard("Ошибок", String(stats.errors)),
   );
-  body.replaceChildren();
-  const topics = source === "friction" ? ["Покой и скольжение", "Движение и работа", "Олимпиадные задачи"] : ["Свободное падение", "Всемирное тяготение", "Ускорение свободного падения"];
-  stats.variants.forEach((group) => {
-    const tr = document.createElement("tr");
-    const topic = document.createElement("td");
-    const link = activityLink(activityId, `${topics[group.work - 1]} · вариант ${group.variant}`);
-    link.href = `${activityHref(activityId)}#variant-${group.work}-${group.variant}`;
-    topic.append(link);
-    tr.append(topic);
-    [`${group.solved} / 5`, group.checks, group.errors, date(group.lastAt)].forEach((value) => {
-      const cell = document.createElement("td"); cell.textContent = String(value); tr.append(cell);
-    });
-    body.append(tr);
-  });
-}
-
-function renderImpulseWork(stats) {
-  ui.impulseWorkSummary.replaceChildren(
-    summaryCard("Открытий", String(stats.opens)),
-    summaryCard("Решено задач", `${stats.solved} / 10`),
-    summaryCard("Проверок", String(stats.checks)),
-    summaryCard("Ошибок", String(stats.errors)),
-  );
-  ui.impulseWorkBody.replaceChildren();
-  stats.tasks.forEach((task) => {
+  ui.stationBody.replaceChildren();
+  stats.days.forEach((day) => {
     const tr = document.createElement("tr");
     const title = document.createElement("td");
-    const link = activityLink("impulse-work", `${task.topic} · ${task.title}`);
-    link.href = `${activityHref("impulse-work")}#task-${task.id}`;
-    title.append(link); tr.append(title);
-    [task.solved ? "Да" : "—", task.checks, task.errors, date(task.lastAt)].forEach((value) => {
+    const link = activityLink("physics-station", `День ${day.day}`);
+    link.href = `${activityHref("physics-station")}#day-${day.day}`;
+    title.append(link);
+    const progress = document.createElement("td");
+    const flames = document.createElement("span");
+    flames.className = "station-flames";
+    day.levels.forEach((done, index) => {
+      const flame = document.createElement("span");
+      flame.dataset.done = String(done);
+      flame.textContent = done ? "🔥" : "○";
+      flame.setAttribute("aria-label", `Уровень ${index + 1}: ${done ? "пройден" : "не пройден"}`);
+      flames.append(flame);
+    });
+    progress.append(flames);
+    tr.append(title, progress);
+    [day.checks, day.errors, date(day.lastAt)].forEach((value) => {
       const cell = document.createElement("td"); cell.textContent = String(value); tr.append(cell);
     });
-    ui.impulseWorkBody.append(tr);
+    ui.stationBody.append(tr);
   });
 }
 
-function renderIndependent(rows, attempts, standalone) {
+function renderIndependent(rows, attempts) {
   const works = summarizeIndependent(catalog, rows, attempts);
   const completed = works.filter((work) => work.status === "Сдана");
   const inProgress = works.filter((work) => work.status === "В работе");
@@ -368,7 +310,6 @@ function renderIndependent(rows, attempts, standalone) {
     summaryCard("В работе", String(inProgress.length)),
     summaryCard("Средняя оценка", grade),
     summaryCard("Верных ответов", String(works.reduce((sum, work) => sum + work.correct, 0))),
-    summaryCard("Прежние самопроверки", `${standalone.works.reduce((sum, work) => sum + work.solved[0] + work.solved[1], 0)} / 32`),
   );
   ui.independentBody.replaceChildren();
   works.forEach((work) => {
@@ -378,26 +319,6 @@ function renderIndependent(rows, attempts, standalone) {
       const cell = document.createElement("td"); cell.textContent = String(value); tr.append(cell);
     });
     ui.independentBody.append(tr);
-  });
-  ui.standaloneBody.replaceChildren();
-  const titles = {
-    14: "Свободное падение тел", 15: "Движение вверх и невесомость",
-    16: "Всемирное тяготение", 17: "Ускорение свободного падения", 18: "Сила тяжести",
-  };
-  standalone.works.forEach((work) => {
-    const tr = document.createElement("tr");
-    const title = document.createElement("td");
-    const link = document.createElement("a");
-    link.className = "teacher-task-link";
-    link.href = new URL(`tasks/gromtseva-sr-${work.number}.html`, document.baseURI).href;
-    link.target = "_blank"; link.rel = "noopener";
-    link.textContent = `СР № ${work.number} · ${titles[work.number]}`;
-    title.append(link); tr.append(title);
-    const total = work.number === 18 ? 4 : 3;
-    [work.visits, `1: ${work.solved[0]}/${total} · 2: ${work.solved[1]}/${total}`, work.checks, work.errors, date(work.lastAt)].forEach((value) => {
-      const cell = document.createElement("td"); cell.textContent = String(value); tr.append(cell);
-    });
-    ui.standaloneBody.append(tr);
   });
 }
 
@@ -420,29 +341,26 @@ async function loadDashboard() {
     ui.noResults.textContent = studentName ? `${studentName} пока не сдавал работы.` : "Результатов пока нет.";
     ui.meta.textContent = `Обновлено ${date(new Date().toISOString())}`;
     const eventRows = (data.visits || []).map((item) => ({ path: item.path, visited_at: item.createdAt }));
-    const practice = summarizePractice(eventRows);
-    const friction = summarizePractice(eventRows, "friction");
-    const impulseWork = summarizeImpulseWork(eventRows);
-    const standalone = summarizeStandalone(eventRows);
-    ui.practiceStatus.textContent = data.student
-      ? practice.checks ? "Все проверки синхронизированы с журналом." : "Проверок пока нет. Ученик должен войти в портал перед решением."
-      : "Статистика появится после создания ученика.";
-    ui.frictionStatus.textContent = data.student
-      ? friction.checks ? "Все проверки синхронизированы с журналом." : "Проверок пока нет. Ученик должен войти в портал перед решением."
-      : "Статистика появится после создания ученика.";
-    ui.impulseWorkStatus.textContent = data.student
-      ? impulseWork.checks ? "Попытки по этапам записаны в журнал." : "Проверок пока нет. Ученик должен войти в портал перед решением."
+    const station = summarizeStation(eventRows);
+    ui.stationStatus.textContent = data.student
+      ? station.opens ? `Последний заход: ${date(station.lastOpenAt)}. Ответы и заходы видны в журнале ниже.`
+        : station.checks ? "Ответы уже есть. Заходы начнут учитываться при следующем открытии игры."
+          : "Заходов и ответов пока нет. Ученик должен войти в портал перед игрой."
       : "Статистика появится после создания ученика.";
     ui.independentStatus.textContent = "";
-    const visitCount = (data.visits || []).filter((item) => parsePracticeEvent({ path: item.path, visited_at: item.createdAt })?.kind !== "check").length;
+    const visitCount = (data.visits || []).filter((item) => {
+      const event = parsePracticeEvent({ path: item.path, visited_at: item.createdAt });
+      return event?.source === "physics-station" ? event.kind === "open"
+        : !event && (!item.activityId || activityItem(item.activityId)?.verificationMode === "server-graded");
+    }).length;
     ui.summaries.replaceChildren(
       summaryCard("Ученик", studentName || "—"),
       summaryCard("Посещений", String(visitCount)),
       summaryCard("Сдано работ", String(data.submittedRuns || 0)),
       summaryCard("Средняя оценка", data.averageGrade ? String(data.averageGrade) : "—"),
     );
-    renderPractice(practice); renderPractice(friction, "friction"); renderImpulseWork(impulseWork); renderIndependent(data.activities || [], data.attempts || [], standalone);
-    renderActivityAccess(data.activitySettings || [], studentName); renderStudent(data.student); renderResults(data.activities || [], data.student, standalone, practice, friction, impulseWork); renderRecentActions(data);
+    renderStation(station); renderIndependent(data.activities || [], data.attempts || []);
+    renderActivityAccess(data.activitySettings || [], studentName); renderStudent(data.student); renderResults(data.activities || [], data.student); renderRecentActions(data);
   } finally { ui.refresh.disabled = false; dashboardLoading = false; }
 }
 
