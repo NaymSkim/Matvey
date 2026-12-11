@@ -259,8 +259,9 @@ for (const file of ["lever_homework_source.json", "energy_homework_source.json"]
   }], answers);
 }
 
-const workEnergySource = JSON.parse(fs.readFileSync(path.join(workspace, "work_energy_homework_source.json"), "utf8"));
-for (const homework of workEnergySource) {
+const groupedHomework = ["work_energy_homework_source.json", "elastic_energy_homework_source.json"]
+  .flatMap(file => JSON.parse(fs.readFileSync(path.join(workspace, file), "utf8")));
+for (const homework of groupedHomework) {
   const questions = [];
   const answers = [];
   const problemGroups = homework.problems.map((problem, index) => {

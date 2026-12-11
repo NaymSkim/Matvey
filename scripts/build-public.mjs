@@ -55,6 +55,7 @@ for (const asset of [
   "lever-equilibrium.js", "mechanical-energy.js", "momentum-practice.js", "momentum-force-graph.png",
   "guided-practice.js", "guided-practice.css", "guided-levels.css",
   "work-energy-practice.js", "work-energy-problems.js", "work-energy-velocity-practice.png", "work-energy-velocity-homework.png",
+  "elastic-energy-practice.js", "elastic-energy-problems.js",
 ]) {
   fs.copyFileSync(path.join(root, "tasks", asset), path.join(dist, "tasks", asset));
 }
