@@ -1,5 +1,5 @@
 import { startGuidedPractice } from "./guided-practice.js?v=3";
-import { problems } from "./elastic-energy-problems.js?v=1";
+import { problems } from "./elastic-energy-problems.js?v=2";
 
 const themes = [
   { id: "elastic", title: "Работа силы упругости", homework: "../task.html?activity=elastic-work-homework" },
