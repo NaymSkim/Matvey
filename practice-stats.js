@@ -1,3 +1,5 @@
+const stationDayCount = 20;
+
 export function parsePracticeEvent(row) {
   if (typeof row?.path !== "string") return null;
   let url;
@@ -13,7 +15,8 @@ export function parsePracticeEvent(row) {
     const task = url.searchParams.get("task") || "";
     const level = url.searchParams.get("level");
     const result = url.searchParams.get("correct");
-    if (url.searchParams.get("practice") !== "check" || !/^(?:1[0-5]|[1-9])-[1-2]$/.test(task) ||
+    if (url.searchParams.get("practice") !== "check" || !/^[1-9]\d?-[1-2]$/.test(task) ||
+        Number(task.split("-")[0]) > stationDayCount ||
         (level !== null && !/^[1-3]$/.test(level)) ||
         (result !== "0" && result !== "1")) return null;
     return {
@@ -39,7 +42,7 @@ export function parsePracticeEvent(row) {
 }
 
 export function summarizeStation(rows) {
-  const days = Array.from({ length: 15 }, (_, index) => ({ day: index + 1, levels: [false, false, false], checks: 0, errors: 0, lastAt: null }));
+  const days = Array.from({ length: stationDayCount }, (_, index) => ({ day: index + 1, levels: [false, false, false], checks: 0, errors: 0, lastAt: null }));
   let opens = 0;
   let lastOpenAt = null;
   for (const row of rows) {

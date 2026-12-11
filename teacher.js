@@ -266,10 +266,11 @@ function renderRecentActions(data) {
 }
 
 function renderStation(stats) {
+  const totalLevels = stats.days.reduce((total, day) => total + day.levels.length, 0);
   ui.stationSummary.replaceChildren(
     summaryCard("Заходов", String(stats.opens)),
-    summaryCard("Пройдено уровней", `${stats.solved} / 45`),
-    summaryCard("Завершено дней", `${stats.completedDays} / 15`),
+    summaryCard("Пройдено уровней", `${stats.solved} / ${totalLevels}`),
+    summaryCard("Завершено дней", `${stats.completedDays} / ${stats.days.length}`),
     summaryCard("Проверок", String(stats.checks)),
   );
   ui.stationBody.replaceChildren();
