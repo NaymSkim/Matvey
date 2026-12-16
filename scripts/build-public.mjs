@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
+import { addPhysicsStationGuides } from "./physics-station-guides.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -23,7 +24,10 @@ fs.mkdirSync(path.join(dist, "games"), { recursive: true });
 fs.copyFileSync(path.join(root, "guides", "fizika-9-klass-oge.pdf"), path.join(dist, "guides", "fizika-9-klass-oge.pdf"));
 fs.copyFileSync(path.join(root, "guides", "fizika-9-klass-oge-preview.png"), path.join(dist, "guides", "fizika-9-klass-oge-preview.png"));
 fs.cpSync(path.join(root, "guides", "formulas"), path.join(dist, "guides", "formulas"), { recursive: true });
-for (const game of ["physics-station.html", "formula-blitz.html", "field.html", "goldberg.html", "alchemy.html", "pressure-duel.html", "physics-detective.html"]) {
+const stationPath = path.join("games", "physics-station.html");
+const stationHtml = fs.readFileSync(path.join(root, stationPath), "utf8");
+fs.writeFileSync(path.join(dist, stationPath), addPhysicsStationGuides(stationHtml));
+for (const game of [ "formula-blitz.html", "field.html", "goldberg.html", "alchemy.html", "pressure-duel.html", "physics-detective.html"]) {
   fs.copyFileSync(path.join(root, "games", game), path.join(dist, "games", game));
 }
 fs.copyFileSync(path.join(root, "data", "activities.json"), path.join(dist, "data", "activities.json"));
