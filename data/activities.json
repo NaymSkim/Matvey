@@ -769,6 +769,36 @@
       "order": 75.9
     },
     {
+      "id": "oscillations-waves-practice",
+      "title": "Колебания и волны · по шагам",
+      "subject": "Тренажёры",
+      "description": "36 задач по главе Перышкина для 9 класса. От расчёта периода и длины волны до резонанса и эха.",
+      "url": "tasks/oscillations-waves-practice.html",
+      "questionCount": 36,
+      "maxPoints": 0,
+      "cardState": "Практикум",
+      "difficulty": "Три уровня сложности",
+      "verificationMode": "visit-only",
+      "gradeThresholds": { "5": 85, "4": 65, "3": 40, "2": 0 },
+      "published": true,
+      "order": 76
+    },
+    {
+      "id": "oscillations-waves-independent",
+      "title": "Самостоятельная работа · колебания и волны",
+      "subject": "Самостоятельные",
+      "description": "Два варианта по 9 задач на колебания, волны и звук. В каждой задаче нужно собрать формулу и ввести два результата.",
+      "problemCount": 9,
+      "url": "task.html?activity=oscillations-waves-independent",
+      "questionCount": 27,
+      "maxPoints": 27,
+      "difficulty": "Три уровня сложности",
+      "verificationMode": "server-graded",
+      "gradeThresholds": { "5": 85, "4": 65, "3": 40, "2": 0 },
+      "published": true,
+      "order": 76.1
+    },
+    {
       "id": "olympiad-physics",
       "title": "Олимпиадная физика",
       "subject": "Олимпиада",

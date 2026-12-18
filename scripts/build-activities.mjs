@@ -259,13 +259,22 @@ for (const file of ["lever_homework_source.json", "energy_homework_source.json"]
   }], answers);
 }
 
-const groupedHomework = ["work_energy_homework_source.json", "elastic_energy_homework_source.json"]
+const groupedActivities = [
+  "work_energy_homework_source.json", "elastic_energy_homework_source.json", "oscillations_waves_independent_source.json",
+]
   .flatMap(file => JSON.parse(fs.readFileSync(path.join(workspace, file), "utf8")));
-for (const homework of groupedHomework) {
-  const questions = [];
+for (const activity of groupedActivities) {
+  const sourceVariants = activity.variants ?? [{ id: "default", title: activity.title, problems: activity.problems }];
   const answers = [];
-  const problemGroups = homework.problems.map((problem, index) => {
-    const id = `p${index + 1}`;
+  const variants = sourceVariants.map(variant => buildGroupedVariant(variant, answers));
+  addActivity(activity.activityId, variants, answers);
+}
+
+function buildGroupedVariant(variant, answers) {
+  const questions = [];
+  const idPrefix = variant.id === "default" ? "" : `${variant.id}-`;
+  const problemGroups = variant.problems.map((problem, index) => {
+    const id = `${idPrefix}p${index + 1}`;
     const questionIds = problem.steps.map((step, position) => {
       const questionId = `${id}-s${position + 1}`;
       const kind = step.kind === "number" ? "numeric" : step.kind;
@@ -274,7 +283,7 @@ for (const homework of groupedHomework) {
         ...(step.palette ? { palette: step.palette } : { unit: step.unit, signed: step.signed }),
       });
       answers.push({
-        variantId: "default", questionId, matcherType: kind,
+        variantId: variant.id, questionId, matcherType: kind,
         expected: step.answer, tolerance: step.tolerance || 0, points: 1,
         solutionHtml: cleanHtml(step.explain),
       });
@@ -283,7 +292,7 @@ for (const homework of groupedHomework) {
     const { title, level, prompt, plot } = problem;
     return { id, title, level, prompt, questionIds, ...(plot ? { plot } : {}) };
   });
-  addActivity(homework.activityId, [{ id: "default", title: homework.title, maxPoints: questions.length, problemGroups, questions }], answers);
+  return { id: variant.id, title: variant.title, maxPoints: questions.length, problemGroups, questions };
 }
 
 fs.writeFileSync(privateFile, JSON.stringify(privateAnswers, null, 2) + "\n", { mode: 0o600 });

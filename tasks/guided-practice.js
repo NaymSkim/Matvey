@@ -60,9 +60,11 @@ export function startGuidedPractice({ problems, storageKey, renderProblemCard, t
         return button;
       }));
       if (focusedTheme) [...themeNav.children].find(button => button.dataset.theme === focusedTheme)?.focus();
-      const selectedTheme = themes.find(item => item.id === theme);
-      homeworkLink.href = selectedTheme.homework;
-      homeworkLink.textContent = `ДЗ · ${selectedTheme.title.toLocaleLowerCase("ru")}`;
+      if (homeworkLink) {
+        const selectedTheme = themes.find(item => item.id === theme);
+        homeworkLink.href = selectedTheme.homework;
+        homeworkLink.textContent = `ДЗ · ${selectedTheme.title.toLocaleLowerCase("ru")}`;
+      }
     }
     let previousLevel;
     problems.forEach((problem, index) => {
