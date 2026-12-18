@@ -10,6 +10,13 @@ const trials = {
   smallAngle: { length: 0.4, mass: 100, angle: 15 },
   largeAngle: { length: 0.4, mass: 100, angle: 60 },
 };
+const extraTrials = {
+  doubleLength: { length: 0.8, mass: 100, angle: 10 },
+  heavyAtLargeAngle: { length: 0.4, mass: 400, angle: 60 },
+  mediumAngle: { length: 0.4, mass: 100, angle: 30 },
+  longAtLargeAngle: { length: 0.8, mass: 100, angle: 60 },
+  targetPeriod: { length: 1, mass: 250, angle: 10 },
+};
 const roundHundredth = value => Math.round(value * 100) / 100;
 const format = (value, digits = 0) => value.toLocaleString("ru-RU", {
   minimumFractionDigits: digits, maximumFractionDigits: Math.max(digits, 2), useGrouping: false,
@@ -240,7 +247,7 @@ const largeTime = timeFor(trials.largeAngle);
 const labProblem = {
   id: "pendulum-lab",
   title: "Пять опытов с маятником",
-  short: "Замеры и выводы",
+  short: "Первые пять опытов",
   category: "Колебания и волны",
   subtitle: "Запиши прогноз в черновике. В каждом сравнении меняй только указанный параметр.",
   steps: [
@@ -278,7 +285,7 @@ const labProblem = {
     },
     {
       kind: "number", phase: "Опыт с большим углом", label: "Отклони маятник на 60°",
-      prompt: `Проведи последний замер при ${describe(trials.largeAngle)}. Найди период одного колебания и округли его до сотых секунды. ${apparatusLink}`,
+      prompt: `Проведи замер при ${describe(trials.largeAngle)}. Найди период одного колебания и округли его до сотых секунды. ${apparatusLink}`,
       answer: roundHundredth(largeTime / cycleTarget), unit: "с", tolerance: 0.001,
       prerequisite: requires(trials.reference, trials.largeAngle),
       hints: ["Для периода нужен результат с углом 60°.", "Подели время десяти колебаний на десять. Сравни с периодом первого опыта."],
@@ -301,13 +308,81 @@ const labProblem = {
   ],
 };
 
+const doubleLengthTime = timeFor(extraTrials.doubleLength);
+const heavyAtLargeAngleTime = timeFor(extraTrials.heavyAtLargeAngle);
+const mediumAngleTime = timeFor(extraTrials.mediumAngle);
+const longAtLargeAngleTime = timeFor(extraTrials.longAtLargeAngle);
+const targetTime = timeFor(extraTrials.targetPeriod);
+const doubledLengthRatio = roundHundredth(doubleLengthTime / referenceTime);
+const mediumToLargeDifference = roundHundredth(largeTime - mediumAngleTime);
+const relativeIncrease = (initial, final) => 100 * (final - initial) / initial;
+const longIncrease = Number(relativeIncrease(doubleLengthTime, longAtLargeAngleTime).toFixed(1));
+const shortIncrease = Number(relativeIncrease(referenceTime, largeTime).toFixed(1));
+
+const extraProblem = {
+  id: "pendulum-extra-experiments",
+  title: "Ещё пять опытов с маятником",
+  short: "Ещё пять опытов",
+  category: "Колебания и волны",
+  subtitle: "Сравни новые замеры с таблицей первых опытов. Для последнего опыта подбери длину нити под заданный период.",
+  steps: [
+    {
+      kind: "number", phase: "Опыт 6", label: "Удвой длину и сравни периоды",
+      prompt: `Сделай замер при ${describe(extraTrials.doubleLength)}. Во сколько раз период стал больше, чем при длине 0,4 м и тех же массе и угле? Округли отношение до сотых. ${apparatusLink}`,
+      answer: doubledLengthRatio, unit: "без единиц", tolerance: 0.001,
+      prerequisite: requires(trials.reference, extraTrials.doubleLength),
+      hints: ["В обоих замерах одинаковое число колебаний. Возьми отношение показаний секундомера из таблицы.", "В числителе время опыта при 0,8 м, в знаменателе время опыта при 0,4 м."],
+      explain: `По замерам получаем ${format(doubleLengthTime, 2)}/${format(referenceTime, 2)} ≈ ${format(doubledLengthRatio, 2)}. При удвоении длины период увеличивается примерно в √2 раза.`,
+    },
+    {
+      kind: "number", phase: "Опыт 7", label: "Проверь влияние массы при 60°",
+      prompt: `Установи ${describe(extraTrials.heavyAtLargeAngle)}. Найди модуль разности времён десяти колебаний с грузами 400 г и 100 г при тех же угле и длине. ${apparatusLink}`,
+      answer: Math.abs(heavyAtLargeAngleTime - largeTime), unit: "с", tolerance: 0.001,
+      prerequisite: requires(trials.largeAngle, extraTrials.heavyAtLargeAngle),
+      hints: ["Выбери две строки с длиной 0,4 м и углом 60°.", "Сравни показания секундомера для двух грузов. При совпадении времён введи ноль."],
+      explain: `С обоими грузами секундомер показал ${format(largeTime, 2)} с. В модели маятника без трения период сохраняется при изменении массы и при большом угле.`,
+    },
+    {
+      kind: "number", phase: "Опыт 8", label: "Сравни 30° и 60°",
+      prompt: `Сделай замер при ${describe(extraTrials.mediumAngle)}. На сколько секунд десять колебаний при 60° дольше, чем при 30°, если длина и масса одинаковы? Введи разность до сотых. ${apparatusLink}`,
+      answer: mediumToLargeDifference, unit: "с", tolerance: 0.001,
+      prerequisite: requires(extraTrials.mediumAngle, trials.largeAngle),
+      hints: ["Возьми две строки с длиной 0,4 м и массой 100 г.", "Из времени при 60° вычти время при 30°. Здесь сравниваем сразу десять колебаний."],
+      explain: `Разность показаний равна ${format(largeTime, 2)} − ${format(mediumAngleTime, 2)} = ${format(mediumToLargeDifference, 2)} с. Эффект большого угла легче увидеть, когда замеряешь несколько колебаний.`,
+    },
+    {
+      kind: "number", phase: "Опыт 9", label: "Измерь прибавку периода в процентах",
+      prompt: `Сделай замер при ${describe(extraTrials.longAtLargeAngle)}. На сколько процентов вырос период при переходе от 10° к 60° для нити длиной 0,8 м? Округли до десятых процента. ${apparatusLink}`,
+      answer: longIncrease, unit: "%", tolerance: 0.001,
+      prerequisite: requires(extraTrials.doubleLength, extraTrials.longAtLargeAngle),
+      hints: ["Если в обоих опытах по десять циклов, процентное изменение периода равно процентному изменению времени замера.", "Раздели прибавку времени на время при 10° и умножь на 100%."],
+      explain: `Прибавка равна (${format(longAtLargeAngleTime, 2)} − ${format(doubleLengthTime, 2)})/${format(doubleLengthTime, 2)} · 100% ≈ ${format(longIncrease, 1)}%. Для нити 0,4 м из замеров получается ${format(shortIncrease, 1)}%. В обоих случаях прибавка около 7%.`,
+    },
+    {
+      kind: "number", phase: "Опыт 10", label: "Настрой маятник на период около двух секунд",
+      lead: "Оцени длину по формуле периода для малых углов. Шаг настройки длины — 0,1 м.",
+      prompt: `Поставь груз массой 250 г и угол 10°. Подбери длину нити, при которой период отличается от 2,00 с меньше чем на 0,05 с. Сделай контрольный замер и введи измеренный период, округлив до сотых. ${apparatusLink}`,
+      answer: roundHundredth(targetTime / cycleTarget), unit: "с", tolerance: 0.001,
+      prerequisite: () => measurements.has(trialKey(extraTrials.targetPeriod)) ? "" :
+        "Сначала запиши подходящий замер. При массе 250 г и угле 10° десять колебаний должны занимать от 19,50 до 20,50 с.",
+      hints: ["Возьми строку замера, которая подходит под условие.", "Чтобы получить период, раздели время десяти колебаний на десять."],
+      explain: `Расчёт l ≈ g · (T/(2π))² даёт около 0,99 м. Ближайшая настройка 1,0 м. По замеру T = ${format(targetTime, 2)}/10 = ${format(targetTime / cycleTarget, 2)} с.`,
+    },
+  ],
+  takeaways: [
+    "При удвоении длины нити период вырос примерно в 1,41 раза.",
+    "При 60° замена груза сохранила период. Само увеличение угла с 10° до 60° увеличило период примерно на 7% на обеих проверенных длинах.",
+    "Формула для малых углов позволяет подобрать длину под нужный период. Секундомер помогает проверить настройку.",
+  ],
+};
+
 const wideScreen = window.matchMedia("(min-width: 901px)");
 const sidebar = document.querySelector(".sidebar");
 sidebar.open = wideScreen.matches;
 wideScreen.addEventListener("change", ({ matches }) => { sidebar.open = matches; });
 
 startGuidedPractice({
-  problems: [labProblem],
+  problems: [labProblem, extraProblem],
   storageKey: "physics-pendulum-lab-v1",
   renderProblemCard: () => "",
   onReset() {

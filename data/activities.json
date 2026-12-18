@@ -822,7 +822,7 @@
       "questionCount": 1,
       "maxPoints": 0,
       "cardState": "Лабораторная",
-      "difficulty": "5 опытов · 6 этапов",
+      "difficulty": "10 опытов · 11 этапов",
       "verificationMode": "visit-only",
       "gradeThresholds": { "5": 85, "4": 65, "3": 40, "2": 0 },
       "published": true,
