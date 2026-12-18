@@ -124,7 +124,10 @@ export function startGuidedPractice({ problems, storageKey, renderProblemCard, t
   }
 
   function renderDone(problem) {
-    return `<article class="done-card"><p class="eyebrow">Маршрут задачи завершён</p><h3>${problem.title}</h3><p>Ты прошёл все ${problem.steps.length} этапов. Оставь в черновике схему и проверь ключевые идеи ещё раз.</p><ul class="recap">${problem.takeaways.map((item) => `<li>${item}</li>`).join("")}</ul><div class="step-actions"><button class="secondary-button" type="button" data-action="review">Просмотреть этапы с начала</button><button class="secondary-button" type="button" data-action="other">${problems.every((item) => state.progress[item.id].statuses.length === item.steps.length) ? "Посмотреть другую задачу" : "Перейти к другой задаче →"}</button></div></article>`;
+    const otherTask = problems.length > 1
+      ? `<button class="secondary-button" type="button" data-action="other">${problems.every((item) => state.progress[item.id].statuses.length === item.steps.length) ? "Посмотреть другую задачу" : "Перейти к другой задаче →"}</button>`
+      : "";
+    return `<article class="done-card"><p class="eyebrow">Маршрут задачи завершён</p><h3>${problem.title}</h3><p>Ты прошёл все ${problem.steps.length} этапов. Оставь в черновике схему и проверь ключевые идеи ещё раз.</p><ul class="recap">${problem.takeaways.map((item) => `<li>${item}</li>`).join("")}</ul><div class="step-actions"><button class="secondary-button" type="button" data-action="review">Просмотреть этапы с начала</button>${otherTask}</div></article>`;
   }
 
   function render() {

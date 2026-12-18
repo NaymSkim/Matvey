@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142c4a">
+  <meta name="description" content="Сними длину волны и период с двух графиков, найди скорость и проверь её по движению гребня.">
+  <title>Два графика одной волны · по шагам</title>
+  <link rel="stylesheet" href="drawing-board.css?v=1">
+  <link rel="stylesheet" href="guided-practice.css?v=1">
+  <link rel="stylesheet" href="guided-levels.css?v=1">
+  <link rel="stylesheet" href="wave-graphs.css?v=1">
+  <script defer src="drawing-board.js?v=1"></script>
+  <script type="module" src="wave-graphs.js?v=1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">λ</span><span>Физика<small>Два графика одной волны</small></span></div>
+    <div class="top-progress">
+      <div class="progress-copy"><span id="progress-text">Пройденные этапы</span><span id="progress-percent">0%</span></div>
+      <div class="progress-track" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+    <div class="top-actions"><a class="quiet-link" href="../">К порталу</a><button class="quiet-button" id="reset-progress" type="button">Начать заново</button></div>
+  </header>
+  <div class="shell">
+    <details class="sidebar" open>
+      <summary>Задание</summary>
+      <nav class="module-nav" id="module-nav" aria-label="Задание"></nav>
+    </details>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Физика · 9 класс</p>
+        <h1>Два графика одной волны</h1>
+        <p>Измерь длину волны и период, вычисли скорость и проверь её по движению гребня.</p>
+        <div class="hero-actions">
+          <button class="hero-button board-open" type="button">✏️ Открыть черновик</button>
+          <a class="hero-button" href="oscillations-waves-practice.html">К тренажёру по волнам</a>
+        </div>
+      </section>
+      <section class="problem-card wave-lab" id="wave-lab" aria-labelledby="wave-lab-title">
+        <h2 id="wave-lab-title">Волна на шнуре</h2>
+        <p>Волна бежит вправо. Точка P с координатой x = 0,4 м колеблется вверх и вниз. Один из гребней отмечен янтарной точкой.</p>
+        <div class="wave-plots">
+          <figure>
+            <figcaption>
+              <strong>y(x) · Снимок шнура</strong>
+              <span>Смещения всех точек в выбранный момент</span>
+            </figcaption>
+            <canvas id="space-plot" aria-hidden="true"></canvas>
+          </figure>
+          <figure>
+            <figcaption>
+              <strong>y(t) · Колебания точки P</strong>
+              <span>Смещение одной точки с течением времени</span>
+            </figcaption>
+            <canvas id="time-plot" aria-hidden="true"></canvas>
+          </figure>
+        </div>
+        <div class="wave-controls">
+          <div class="wave-time">
+            <label for="wave-time">Время снимка</label>
+            <output for="wave-time" id="wave-time-value" aria-live="off">0,00 с</output>
+            <input id="wave-time" type="range" min="0" max="0.4" step="0.01" value="0" aria-valuetext="0,00 с">
+          </div>
+          <div class="wave-buttons">
+            <button class="primary-button" type="button" id="play-wave">Пустить волну</button>
+            <button class="secondary-button" type="button" id="reset-wave">Кадр 0 с</button>
+            <button class="secondary-button" type="button" id="check-frame">Кадр 0,30 с</button>
+          </div>
+        </div>
+        <details class="reference wave-readings">
+          <summary>Точки на графиках в таблицах</summary>
+          <p>В первой таблице значения меняются с кадром. Во второй записано движение точки P.</p>
+          <div class="wave-plots">
+            <table>
+              <caption>Снимок шнура</caption>
+              <thead><tr><th scope="col">x, м</th><th scope="col">y, см</th></tr></thead>
+              <tbody id="space-readings"></tbody>
+            </table>
+            <table>
+              <caption>Колебания точки P</caption>
+              <thead><tr><th scope="col">t, с</th><th scope="col">y, см</th></tr></thead>
+              <tbody id="time-readings"></tbody>
+            </table>
+          </div>
+        </details>
+        <a class="wave-jump" href="#workspace">К текущему этапу ↓</a>
+      </section>
+      <section class="workspace" id="workspace" aria-live="polite"></section>
+    </main>
+  </div>
+  <button id="board-fab" type="button" aria-label="Открыть черновик">✏️ Черновик</button>
+  <section id="board-panel" hidden></section>
+</body>
+</html>

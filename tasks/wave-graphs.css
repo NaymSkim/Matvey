@@ -1,0 +1,160 @@
+.hero:after { content: "λ"; }
+
+.wave-lab {
+  margin-top: 20px;
+  scroll-margin-top: 105px;
+}
+
+.wave-lab h2 {
+  margin: 0 0 8px;
+  color: var(--navy);
+}
+
+.wave-lab > p {
+  margin: 0 0 16px;
+}
+
+.wave-plots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
+  gap: 14px;
+}
+
+.wave-plots figure {
+  min-width: 0;
+  margin: 0;
+  padding: 12px 10px 4px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+.wave-plots figcaption {
+  display: grid;
+  gap: 2px;
+  padding-inline: 5px;
+  color: var(--navy);
+}
+
+.wave-plots figcaption span {
+  color: var(--muted);
+  font-size: .82rem;
+}
+
+.wave-plots canvas {
+  display: block;
+  width: 100%;
+  height: 214px;
+}
+
+.wave-controls {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) auto;
+  gap: 12px 20px;
+  align-items: center;
+  margin-top: 16px;
+}
+
+.wave-time {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 3px 12px;
+  font-weight: 750;
+}
+
+.wave-time input {
+  grid-column: 1 / -1;
+  box-sizing: border-box;
+  width: 100%;
+  height: 30px;
+  margin: 0;
+  accent-color: var(--blue);
+}
+
+.wave-time output {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+
+.wave-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wave-buttons button {
+  min-height: 42px;
+}
+
+.wave-readings {
+  margin-top: 16px;
+}
+
+.wave-readings table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.wave-readings caption {
+  padding: 8px 0;
+  text-align: left;
+  font-weight: 750;
+}
+
+.wave-readings th, .wave-readings td {
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.wave-readings th {
+  background: #eef4ff;
+  color: var(--navy);
+}
+
+.wave-jump {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--blue);
+  font-weight: 750;
+}
+
+.wave-step-link { color: var(--blue); font-weight: 750; }
+
+.formula-output {
+  display: block;
+  min-height: 50px;
+  padding: 10px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  overflow-wrap: anywhere;
+}
+
+.formula-palette, .formula-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.formula-palette button, .formula-clear {
+  min-height: 40px;
+  padding: 4px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--navy);
+}
+
+.formula-palette button:hover, .formula-clear:hover { background: #e9efff; }
+.step-card button:disabled { cursor: default; opacity: .58; }
+
+@media (max-width: 680px) {
+  .wave-controls { grid-template-columns: 1fr; }
+  .wave-plots canvas { height: 190px; }
+}
