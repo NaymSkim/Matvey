@@ -84,6 +84,7 @@ export const PhysicsTracker = {
   submitRun: (runId) => invoke("submit-run", { runId }),
   loadProgress: (activityId) => invoke("student-progress", activityId ? { activityId } : {}),
   loadReleasedSolutions: (activityId, variantId = "default") => invoke("released-solutions", { activityId, variantId }),
+  loadOscillationsReview: (runId) => invoke("oscillations-review", { runId }),
   loadTeacherAnswers: (activityId, studentId = "") => invoke("teacher-answers", { activityId, ...(studentId ? { studentId } : {}) }),
   flushPending,
   discardPending,

@@ -829,6 +829,21 @@
       "order": 76.3
     },
     {
+      "id": "oscillations-waves-review",
+      "title": "Работа над ошибками · колебания и волны",
+      "subject": "Тренажёры",
+      "description": "После сдачи самостоятельной открой разбор своих ошибок и реши новые задачи на те же приёмы.",
+      "url": "tasks/oscillations-waves-review.html",
+      "questionCount": 54,
+      "maxPoints": 0,
+      "cardState": "После сдачи",
+      "difficulty": "По результатам сдачи",
+      "verificationMode": "visit-only",
+      "gradeThresholds": { "5": 85, "4": 65, "3": 40, "2": 0 },
+      "published": true,
+      "order": 76.4
+    },
+    {
       "id": "olympiad-physics",
       "title": "Олимпиадная физика",
       "subject": "Олимпиада",

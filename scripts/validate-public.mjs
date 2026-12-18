@@ -15,6 +15,7 @@ publicFiles.push("tasks/elastic-energy-practice.html", "tasks/elastic-energy-pra
 publicFiles.push("tasks/oscillations-waves-practice.html", "tasks/oscillations-waves-practice.js", "tasks/oscillations-waves-problems.js");
 publicFiles.push("tasks/wave-graphs.html", "tasks/wave-graphs.js", "tasks/wave-graphs.css");
 publicFiles.push("tasks/pendulum-lab.html", "tasks/pendulum-lab.js", "tasks/pendulum-model.js", "tasks/pendulum-lab.css");
+publicFiles.push("tasks/oscillations-waves-review.html", "tasks/oscillations-waves-review.js", "tasks/oscillations-waves-review-problems.js", "tasks/oscillations-waves-review.css");
 publicFiles.push("tasks/impulse-work/index.html", "tasks/impulse-work/styles.css", "tasks/impulse-work/app.js", "tasks/impulse-work/portal-tracker.js", "tasks/impulse-work/assets/olympiad-1-21-1.jpg", "tasks/impulse-work/assets/olympiad-1-23-1.jpg");
 for (let number = 14; number <= 28; number += 1) publicFiles.push(`tasks/gromtseva-sr-${number}.html`);
 

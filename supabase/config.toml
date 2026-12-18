@@ -19,6 +19,8 @@ verify_jwt = false
 verify_jwt = false
 [functions.released-solutions]
 verify_jwt = false
+[functions.oscillations-review]
+verify_jwt = false
 [functions.teacher-summary]
 verify_jwt = false
 [functions.teacher-answers]

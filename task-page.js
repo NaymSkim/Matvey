@@ -13,6 +13,7 @@ const ui = {
   template: document.querySelector("#question-template"), submitPanel: document.querySelector("#submit-panel"),
   submitTitle: document.querySelector("#submit-title"), submit: document.querySelector("#submit-run"), result: document.querySelector("#result-panel"),
   solutions: document.querySelector("#solutions-panel"), deadline: document.querySelector("#task-deadline"),
+  review: document.querySelector("#task-review"),
 };
 let activity;
 let content;
@@ -27,6 +28,19 @@ const answered = new Map();
 
 function isFourVariantControl() {
   return activity?.id === "gromtseva-kr1" || activity?.id === "gromtseva-kr2";
+}
+
+function showOscillationsReviewLink(run, resultPanel = false) {
+  if (activity.id !== "oscillations-waves-independent" || !run) return;
+  ui.review.href = `tasks/oscillations-waves-review.html?run=${encodeURIComponent(run.id)}`;
+  ui.review.hidden = false;
+  if (resultPanel) {
+    const link = ui.review.cloneNode(true);
+    link.removeAttribute("id");
+    const action = document.createElement("div");
+    action.append(link);
+    ui.result.querySelector("a").before(action);
+  }
 }
 const teacherAnswers = new Map();
 const teacherAttempts = new Map();
@@ -584,6 +598,7 @@ function renderResult(result, automatic = false) {
   ui.result.innerHTML = result.grade == null
     ? `<p class="eyebrow">Готово</p><h2>${safeName ? `${safeName}, ответы` : "Ответы"} сохранены без оценки</h2><p>${automaticNote}Преподаватель увидит их в журнале. ${result.runNo === 1 ? "При необходимости доступна ещё одна полная сдача." : "Обе сдачи сохранены."}</p><a class="activity-link" href="./">Вернуться к каталогу <span>→</span></a>`
     : `<p class="eyebrow">Результат${safeName ? ` · ${safeName}` : ""}</p><div class="grade-circle">${result.grade}</div><h2>${safeName ? `${safeName}, ` : ""}${result.score} из ${result.maxPoints} · ${result.percent}%</h2><p>${automaticNote}${result.runNo === 1 ? "Теперь доступна одна пересдача. В журнал пойдёт лучший результат." : "Пересдача завершена. В журнале сохранены оба результата."}</p><a class="activity-link" href="./">Вернуться к каталогу <span>→</span></a>`;
+  showOscillationsReviewLink(result, true);
 }
 
 async function finishRun(automatic = false) {
@@ -664,6 +679,8 @@ async function init() {
   }
   if (progress.serverTime) serverOffsetMs = Date.parse(progress.serverTime) - Date.now();
   const activityProgress = progress.activities?.find((item) => item.activityId === activity.id);
+  const latestSubmission = (activityProgress?.runs || []).filter(run => run.status === "submitted").at(-1);
+  showOscillationsReviewLink(latestSubmission);
   completedVariantCounts = new Map();
   for (const run of activityProgress?.runs || []) {
     if (run.status === "submitted") completedVariantCounts.set(run.variantId, (completedVariantCounts.get(run.variantId) || 0) + 1);

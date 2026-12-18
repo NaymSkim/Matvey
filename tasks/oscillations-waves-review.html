@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142c4a">
+  <meta name="description" content="Разбор ошибочных шагов самостоятельной по колебаниям и волнам и новые задачи на те же приёмы.">
+  <title>Работа над ошибками · Колебания и волны</title>
+  <link rel="stylesheet" href="drawing-board.css?v=1">
+  <link rel="stylesheet" href="guided-practice.css?v=1">
+  <link rel="stylesheet" href="guided-levels.css?v=1">
+  <link rel="stylesheet" href="oscillations-waves-review.css?v=1">
+  <script src="../config.js?v=3"></script>
+  <script defer src="drawing-board.js?v=1"></script>
+  <script type="module" src="oscillations-waves-review.js?v=1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">λ</span><span>Физика<small>Колебания и волны</small></span></div>
+    <div class="top-progress" id="review-progress" hidden>
+      <div class="progress-copy"><span id="progress-text">Пройденные этапы</span><span id="progress-percent">0%</span></div>
+      <div class="progress-track" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+    <div class="top-actions"><a class="quiet-link" href="../">К порталу</a><button class="quiet-button" id="reset-progress" type="button" hidden>Начать заново</button></div>
+  </header>
+  <div class="shell">
+    <details class="sidebar" id="review-sidebar" hidden>
+      <summary>Шаги для разбора</summary>
+      <nav class="module-nav" id="module-nav" aria-label="Шаги для разбора"></nav>
+    </details>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Физика · Колебания и волны</p>
+        <h1>Работа над ошибками</h1>
+        <p>Посмотри разбор каждого шага, который вызвал трудности, и примени тот же приём в новой задаче.</p>
+        <div class="hero-actions">
+          <button class="hero-button board-open" type="button">✏️ Открыть черновик</button>
+          <a class="hero-button" href="../task.html?activity=oscillations-waves-independent">К самостоятельной</a>
+        </div>
+      </section>
+      <section class="intro-card review-status">
+        <label class="review-picker" id="review-picker" hidden>Сдача для разбора
+          <select id="review-run"></select>
+        </label>
+        <p id="review-message" role="status">Загружаем результаты самостоятельной…</p>
+        <a class="review-latest" href="oscillations-waves-review.html" id="review-latest" hidden>Открыть последнюю сдачу</a>
+      </section>
+      <section class="workspace" id="workspace" aria-live="polite"></section>
+    </main>
+  </div>
+  <button id="board-fab" type="button" aria-label="Открыть черновик">✏️ Черновик</button>
+  <section id="board-panel" hidden></section>
+</body>
+</html>

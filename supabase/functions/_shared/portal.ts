@@ -2,7 +2,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 
 type Operation =
   | "claim-student" | "student-progress" | "open-activity" | "start-run"
-  | "submit-answer" | "submit-run" | "released-solutions"
+  | "submit-answer" | "submit-run" | "released-solutions" | "oscillations-review"
   | "teacher-summary" | "teacher-answers" | "teacher-admin";
 
 class PortalError extends Error {
@@ -377,6 +377,30 @@ async function releasedSolutions(userId: string, input: Record<string, unknown>)
   return { released: true, releasedAt: access.solutions_released_at, solutions: (data || []).map((item) => ({ questionId: item.question_id, solutionHtml: item.solution_html })) };
 }
 
+async function oscillationsReview(userId: string, input: Record<string, unknown>) {
+  const student = await studentFor(userId);
+  const requestedRun = input.runId == null ? null : assertUuid(input.runId, "runId");
+  const { data, error } = await admin.from("activity_runs").select("id, variant_id, run_no")
+    .eq("student_id", student.id).eq("activity_id", "oscillations-waves-independent")
+    .eq("status", "submitted").order("run_no", { ascending: false });
+  if (error) throw error;
+
+  const runs = (data || []).map(run => ({ id: run.id, variantId: run.variant_id, number: run.run_no }));
+  const selected = requestedRun ? runs.find(run => run.id === requestedRun) : runs[0];
+  if (!selected) {
+    if (requestedRun) throw new PortalError("Завершённая сдача не найдена.", 404);
+    return { runs, runId: null, attempts: [] };
+  }
+
+  const { data: attempts, error: attemptsError } = await admin.from("answer_attempts")
+    .select("question_id, correct").eq("run_id", selected.id).eq("graded", true);
+  if (attemptsError) throw attemptsError;
+  return {
+    runs, runId: selected.id,
+    attempts: (attempts || []).map(attempt => ({ questionId: attempt.question_id, correct: attempt.correct })),
+  };
+}
+
 async function teacherSummary(userId: string, input: Record<string, unknown>) {
   await requireTeacher(userId);
   const { data: students, error: studentsError } = await admin.from("students").select("id, display_name, created_at, last_active_at, active").order("created_at");
@@ -580,6 +604,7 @@ export async function handle(req: Request, operation: Operation) {
     else if (operation === "submit-answer") result = await submitAnswer(user.id, input);
     else if (operation === "submit-run") result = await submitRun(user.id, input);
     else if (operation === "released-solutions") result = await releasedSolutions(user.id, input);
+    else if (operation === "oscillations-review") result = await oscillationsReview(user.id, input);
     else if (operation === "teacher-summary") result = await teacherSummary(user.id, input);
     else if (operation === "teacher-answers") result = await teacherAnswers(user.id, input);
     else result = await teacherAdmin(user.id, input);
