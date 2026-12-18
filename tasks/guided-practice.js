@@ -1,6 +1,6 @@
 import { buildFormulaInput, formulaTokens, normalizeFormula } from "../formula-input.js";
 
-export function startGuidedPractice({ problems, storageKey, renderProblemCard, topic = "", groupLevels = false, themes = [] }) {
+export function startGuidedPractice({ problems, storageKey, renderProblemCard, topic = "", groupLevels = false, themes = [], onReset }) {
   const totalSteps = problems.reduce((sum, problem) => sum + problem.steps.length, 0);
   const workspace = document.getElementById("workspace");
   const nav = document.getElementById("module-nav");
@@ -177,6 +177,11 @@ export function startGuidedPractice({ problems, storageKey, renderProblemCard, t
     const run = currentRun();
     const step = problem.steps[run.index];
     if (!step || run.statuses[run.index] || (step.hints && run.mistakes?.[run.index] >= 3)) return;
+    const missingMeasurement = step.prerequisite?.();
+    if (missingMeasurement) {
+      showFeedback(missingMeasurement, "hint");
+      return;
+    }
     let correct = false;
     if (step.kind === "choice") {
       const selected = workspace.querySelector('.option[aria-pressed="true"]');
@@ -297,6 +302,7 @@ export function startGuidedPractice({ problems, storageKey, renderProblemCard, t
     }
     state = emptyState();
     wrongAttempts = 0;
+    onReset?.();
     saveState();
     render();
     resetPending = false;

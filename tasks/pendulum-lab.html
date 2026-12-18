@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142c4a">
+  <meta name="description" content="Измени длину, массу и угол отклонения маятника, замерь время десяти колебаний и сравни периоды.">
+  <title>От чего зависит период маятника</title>
+  <link rel="stylesheet" href="drawing-board.css?v=1">
+  <link rel="stylesheet" href="guided-practice.css?v=1">
+  <link rel="stylesheet" href="guided-levels.css?v=1">
+  <link rel="stylesheet" href="pendulum-lab.css?v=1">
+  <script defer src="drawing-board.js?v=1"></script>
+  <script type="module" src="pendulum-lab.js?v=1"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">T</span><span>Физика<small>Период маятника</small></span></div>
+    <div class="top-progress">
+      <div class="progress-copy"><span id="progress-text">Пройденные этапы</span><span id="progress-percent">0%</span></div>
+      <div class="progress-track" aria-hidden="true"><div id="progress-fill" class="progress-fill"></div></div>
+    </div>
+    <div class="top-actions"><a class="quiet-link" href="../">К порталу</a><button class="quiet-button" id="reset-progress" type="button">Начать заново</button></div>
+  </header>
+  <div class="shell">
+    <details class="sidebar" open>
+      <summary>Лабораторная работа</summary>
+      <nav class="module-nav" id="module-nav" aria-label="Лабораторная работа"></nav>
+    </details>
+    <main>
+      <section class="hero">
+        <p class="eyebrow">Лабораторная работа · 9 класс</p>
+        <h1>От чего зависит период маятника</h1>
+        <p>Предскажи результат, измени один параметр и сравни время десяти колебаний.</p>
+        <div class="hero-actions">
+          <button class="hero-button board-open" type="button">✏️ Открыть черновик</button>
+          <a class="hero-button" href="oscillations-waves-practice.html">К тренажёру по волнам</a>
+        </div>
+      </section>
+      <section class="problem-card pendulum-lab" id="pendulum-lab" aria-labelledby="pendulum-title">
+        <h2 id="pendulum-title">Маятник и секундомер</h2>
+        <p>Одно полное колебание — от исходного крайнего положения до возвращения в него. Секундомер остановится после десяти колебаний и запишет замер в таблицу.</p>
+        <div class="pendulum-setup">
+          <figure class="pendulum-view">
+            <canvas id="pendulum-canvas" aria-hidden="true"></canvas>
+            <figcaption>Идеальная нить и груз. Без трения, g = 9,81 м/с².</figcaption>
+          </figure>
+          <div class="pendulum-controls">
+            <div class="pendulum-slider">
+              <label for="pendulum-length">Длина нити</label>
+              <output for="pendulum-length" id="pendulum-length-value" aria-live="off">0,4 м</output>
+              <input id="pendulum-length" type="range" min="0.3" max="1.6" step="0.1" value="0.4" aria-valuetext="0,4 м">
+            </div>
+            <div class="pendulum-slider">
+              <label for="pendulum-mass">Масса груза</label>
+              <output for="pendulum-mass" id="pendulum-mass-value" aria-live="off">100 г</output>
+              <input id="pendulum-mass" type="range" min="50" max="500" step="50" value="100" aria-valuetext="100 г">
+            </div>
+            <div class="pendulum-slider">
+              <label for="pendulum-angle">Начальный угол</label>
+              <output for="pendulum-angle" id="pendulum-angle-value" aria-live="off">10°</output>
+              <input id="pendulum-angle" type="range" min="5" max="70" step="5" value="10" aria-valuetext="10 градусов">
+            </div>
+            <label class="pendulum-rate"><input id="pendulum-fast" type="checkbox"> Воспроизвести в 4 раза быстрее</label>
+            <p class="pendulum-note">Секундомер показывает время опыта при любой скорости воспроизведения.</p>
+          </div>
+        </div>
+        <div class="pendulum-meter">
+          <div class="pendulum-readout"><span id="pendulum-time-label">Секундомер</span><output id="pendulum-time" aria-labelledby="pendulum-time-label" aria-live="off">0,00 с</output></div>
+          <div class="pendulum-readout"><span id="pendulum-count-label">Полных колебаний</span><output id="pendulum-count" aria-labelledby="pendulum-count-label" aria-live="off">0 / 10</output></div>
+          <div class="pendulum-actions">
+            <button class="primary-button" type="button" id="pendulum-start">Отпустить маятник</button>
+            <button class="secondary-button" type="button" id="pendulum-reset" disabled>Сбросить секундомер</button>
+          </div>
+        </div>
+        <p class="pendulum-status" id="pendulum-status" role="status">Установи параметры из текущего этапа и отпусти маятник.</p>
+        <section class="pendulum-results" aria-labelledby="pendulum-results-title">
+          <h3 id="pendulum-results-title">Таблица измерений</h3>
+          <p id="pendulum-empty">Первый замер появится здесь после десяти колебаний.</p>
+          <div class="pendulum-table-wrap" id="pendulum-table-wrap" hidden>
+            <table>
+              <thead><tr><th scope="col">Длина, м</th><th scope="col">Масса, г</th><th scope="col">Угол, °</th><th scope="col">Время 10 колебаний, с</th></tr></thead>
+              <tbody id="pendulum-results-body"></tbody>
+            </table>
+          </div>
+        </section>
+        <a class="pendulum-link" href="#workspace">К текущему этапу ↓</a>
+      </section>
+      <section class="workspace" id="workspace" aria-live="polite"></section>
+    </main>
+  </div>
+  <button id="board-fab" type="button" aria-label="Открыть черновик">✏️ Черновик</button>
+  <section id="board-panel" hidden></section>
+</body>
+</html>

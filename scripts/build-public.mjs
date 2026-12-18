@@ -62,6 +62,7 @@ for (const asset of [
   "elastic-energy-practice.js", "elastic-energy-problems.js",
   "oscillations-waves-practice.js", "oscillations-waves-problems.js",
   "wave-graphs.js", "wave-graphs.css",
+  "pendulum-lab.js", "pendulum-model.js", "pendulum-lab.css",
 ]) {
   fs.copyFileSync(path.join(root, "tasks", asset), path.join(dist, "tasks", asset));
 }

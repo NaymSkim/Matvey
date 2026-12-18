@@ -814,6 +814,21 @@
       "order": 76.2
     },
     {
+      "id": "pendulum-lab",
+      "title": "От чего зависит период маятника",
+      "subject": "Тренажёры",
+      "description": "Лабораторная по колебаниям. Измени длину нити, массу и начальный угол, замерь время десяти колебаний и сравни результаты.",
+      "url": "tasks/pendulum-lab.html",
+      "questionCount": 1,
+      "maxPoints": 0,
+      "cardState": "Лабораторная",
+      "difficulty": "5 опытов · 6 этапов",
+      "verificationMode": "visit-only",
+      "gradeThresholds": { "5": 85, "4": 65, "3": 40, "2": 0 },
+      "published": true,
+      "order": 76.3
+    },
+    {
       "id": "olympiad-physics",
       "title": "Олимпиадная физика",
       "subject": "Олимпиада",
