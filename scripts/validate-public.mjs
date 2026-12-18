@@ -39,6 +39,17 @@ for (let number = 14; number <= 28; number += 1) {
 }
 
 const catalog = JSON.parse(fs.readFileSync(path.join(root, "data", "activities.json"), "utf8"));
+const formulaTrainer = fs.readFileSync(path.join(root, "tasks", "oge-formulas.html"), "utf8");
+const trainerData = formulaTrainer.match(/const FORMULAS\s*=\s*(\[[\s\S]*?\n\]);/)?.[1];
+const blitzData = formulaBlitz.match(/const DATA = (\{[^\n]+\});/)?.[1];
+if (!trainerData || !blitzData) throw new Error("Не найден список формул ОГЭ.");
+const trainerFormulas = JSON.parse(trainerData);
+const blitzFormulas = JSON.parse(blitzData).formulas;
+const catalogFormulas = catalog.activities.find(activity => activity.id === "oge-formulas");
+if (trainerFormulas.length !== catalogFormulas?.questionCount ||
+    JSON.stringify(trainerFormulas.map(({ theory, tip, ...formula }) => formula)) !== JSON.stringify(blitzFormulas)) {
+  throw new Error("Списки формул в каталоге, тренажёре и блице не совпадают.");
+}
 const ids = new Set();
 const publicQuestionKeys = new Set();
 const supportedDiagrams = new Set(["coord1", "coord2", "speed1", "speed2", "g6v1q2", "g6v1q3", "g6v2q2", "g6v2q3", "g7v1q3", "g7v2q3", "vectors1", "vectors2", "sr15v1q2", "sr15v2q2", "spring1", "spring2", "table1", "table2", "friction1", "friction2", "circle1", "circle2", "momentum1", "momentum2", "rocket-carts1", "rocket-carts2", "rocket-stages", "kr2-momentum-right", "kr2-momentum-up", "kr2-cubes", "kr2-force"]);

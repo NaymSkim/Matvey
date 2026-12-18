@@ -7,7 +7,7 @@
       "subject": "Тренажёры",
       "description": "Сначала 60 секунд на повторение всех формул, затем самостоятельная тренировка в случайном порядке.",
       "url": "tasks/oge-formulas.html",
-      "questionCount": 72,
+      "questionCount": 100,
       "maxPoints": 0,
       "difficulty": "Тренировка",
       "verificationMode": "visit-only",
