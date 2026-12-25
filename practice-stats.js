@@ -1,4 +1,4 @@
-const stationDayCount = 25;
+const stationDayCount = 30;
 
 export function parsePracticeEvent(row) {
   if (typeof row?.path !== "string") return null;
