@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { addPhysicsStationGuides } from "./physics-station-guides.mjs";
 import { addPhysicsStationRailway } from "./physics-station-railway.mjs";
+import { addPhysicsStationHolidays } from "./physics-station-holidays.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -27,9 +28,13 @@ fs.copyFileSync(path.join(root, "guides", "fizika-9-klass-oge-preview.png"), pat
 fs.cpSync(path.join(root, "guides", "formulas"), path.join(dist, "guides", "formulas"), { recursive: true });
 const stationPath = path.join("games", "physics-station.html");
 const stationHtml = fs.readFileSync(path.join(root, stationPath), "utf8");
-fs.writeFileSync(path.join(dist, stationPath), addPhysicsStationRailway(addPhysicsStationGuides(stationHtml)));
-fs.copyFileSync(path.join(root, "games", "railway-new-year.webp"), path.join(dist, "games", "railway-new-year.webp"));
-for (const game of [ "formula-blitz.html", "field.html", "goldberg.html", "alchemy.html", "pressure-duel.html", "physics-detective.html"]) {
+const stationWithRailway = addPhysicsStationRailway(addPhysicsStationGuides(stationHtml));
+fs.writeFileSync(path.join(dist, stationPath), addPhysicsStationHolidays(stationWithRailway));
+for (const game of [
+  "railway-new-year.webp", "physics-station-holidays.html", "physics-station-holidays.css", "physics-station-holidays.js",
+  "station-midnight.webp", "station-first-morning.webp",
+  "formula-blitz.html", "field.html", "goldberg.html", "alchemy.html", "pressure-duel.html", "physics-detective.html",
+]) {
   fs.copyFileSync(path.join(root, "games", game), path.join(dist, "games", game));
 }
 fs.copyFileSync(path.join(root, "data", "activities.json"), path.join(dist, "data", "activities.json"));

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141e33">
+  <title>Новогодние спецвыпуски · Физическая станция</title>
+  <link rel="stylesheet" href="./physics-station-holidays.css">
+  <script type="module" src="./physics-station-holidays.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="frame top-inner">
+      <a id="station-link" href="./physics-station.html">← Физическая станция</a>
+      <span id="preview-label" class="preview" hidden>Режим преподавателя</span>
+    </div>
+  </header>
+  <main class="frame">
+    <nav class="calendar" aria-label="Праздничные задания">
+      <a href="#midnight" id="midnight-link">
+        <span class="calendar-date">31 декабря</span>
+        <strong>До полуночи</strong>
+        <span id="midnight-status"></span>
+      </a>
+      <a href="#morning" id="morning-link">
+        <span class="calendar-date">1 января</span>
+        <strong>Первый рейс года</strong>
+        <span id="morning-status"></span>
+      </a>
+    </nav>
+
+    <section class="edition" id="edition" aria-labelledby="event-title" data-event="midnight">
+      <div class="cover">
+        <img id="cover-image" class="cover-image" width="1152" height="768" alt="">
+        <div class="cover-gradient"></div>
+        <div class="cover-copy">
+          <p class="date-label" id="event-date"></p>
+          <h1 id="event-title" tabindex="-1"></h1>
+          <p id="event-story"></p>
+        </div>
+        <div id="visual" class="visual" aria-hidden="true"></div>
+      </div>
+
+      <section id="locked" class="card" hidden>
+        <h2 id="locked-title"></h2>
+        <p>Задание откроется в полночь по московскому времени.</p>
+      </section>
+
+      <section id="exercise" class="card" aria-labelledby="exercise-title" hidden>
+        <div class="task-header">
+          <div>
+            <p id="task-step" class="task-step"></p>
+            <h2 id="exercise-title"></h2>
+          </div>
+          <progress id="task-progress" max="3" value="0" aria-label="Пройдено заданий спецвыпуска"></progress>
+        </div>
+        <p id="question" class="question"></p>
+        <dl id="readings" class="readings" aria-label="Данные для расчёта"></dl>
+        <p id="explanation" class="explanation"></p>
+        <form id="exercise-form">
+          <fieldset aria-describedby="explanation">
+            <legend id="stage-title" tabindex="-1"></legend>
+            <div id="options" class="options"></div>
+          </fieldset>
+          <p id="feedback" class="feedback" role="status"></p>
+          <button id="submit-choice" class="primary" type="submit" disabled>Проверить формулу</button>
+        </form>
+        <div id="solved" class="solved" hidden>
+          <p id="solution"></p>
+          <button id="next-task" class="primary" type="button">Дальше</button>
+        </div>
+      </section>
+
+      <section id="finale" class="card finale" aria-labelledby="finale-title" hidden>
+        <p id="finale-status" class="task-step" role="status"></p>
+        <h2 id="finale-title" tabindex="-1"></h2>
+        <p id="finale-copy"></p>
+        <div class="finale-actions">
+          <button id="play" class="primary" type="button"></button>
+          <button id="skip" class="text-button" type="button" hidden>Показать итог</button>
+          <a id="next-edition" class="text-link" href="#morning" hidden>Первый рейс года →</a>
+        </div>
+      </section>
+    </section>
+    <noscript>Для праздничных заданий нужно включить JavaScript.</noscript>
+  </main>
+</body>
+</html>
