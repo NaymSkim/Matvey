@@ -133,7 +133,7 @@ function renderChoice(t){
 }
 function ctx(){const c=$("diagram");return c?.getContext("2d")}
 function line(g,x1,y1,x2,y2,color,w=3){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=color;g.lineWidth=w;g.lineCap="round";g.stroke()}
-function label(g,text,x,y,color="#dfedf7",size=18,align="center"){g.fillStyle=color;g.font="600 "+size+"px system-ui";g.textAlign=align;g.fillText(text,x,y)}
+function label(g,text,x,y,color="#dfedf7",size=18,align="center"){const width=g.canvas.clientWidth||g.canvas.width;const scale=Math.min(1.65,Math.max(1,480/width));g.fillStyle=color;g.font="600 "+Math.round(size*scale)+"px system-ui";g.textAlign=align;g.fillText(text,x,y)}
 function rounded(g,x,y,w,h,r,fill){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill()}
 function drawDiagram(type){
   const g=ctx();if(!g)return;g.clearRect(0,0,g.canvas.width,g.canvas.height);
