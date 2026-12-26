@@ -37,6 +37,16 @@ for (const game of [
 ]) {
   fs.copyFileSync(path.join(root, "games", game), path.join(dist, "games", game));
 }
+// Independent one-hour New Year Express quest. Reuse the station's festive artwork.
+fs.copyFileSync(path.join(root, "games", "new-year-express.html"), path.join(dist, "games", "new-year-express.html"));
+fs.cpSync(path.join(root, "games", "new-year-express"), path.join(dist, "games", "new-year-express"), { recursive: true });
+for (const [source, target] of [
+  ["railway-new-year.webp", "station.webp"],
+  ["station-midnight.webp", "clock.webp"],
+  ["station-first-morning.webp", "dawn.webp"],
+]) {
+  fs.copyFileSync(path.join(root, "games", source), path.join(dist, "games", "new-year-express", target));
+}
 fs.copyFileSync(path.join(root, "data", "activities.json"), path.join(dist, "data", "activities.json"));
 const copiedTaskPages = new Set();
 for (const activity of catalog.activities.filter((item) => item.published)) {

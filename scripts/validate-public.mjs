@@ -6,7 +6,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const forbiddenFiles = ["answers.private.json", ".env", ".env.local"];
 const publicFiles = ["index.html", "guides.html", "games.html", "teacher.html", "task.html", "portal.js", "guides.js", "games.js", "teacher.js", "task-page.js", "tracker.js", "config.js", "styles.css", "guides/fizika-9-klass-oge.pdf", "guides/fizika-9-klass-oge-preview.png", "games/formula-blitz.html", "games/field.html", "games/goldberg.html", "games/alchemy.html", "games/pressure-duel.html", "games/physics-detective.html"];
 publicFiles.push("tasks/olympiad-impulse-work.html", "tasks/olympiad-impulse-work.js", "tasks/drawing-board.css", "tasks/drawing-board.js");
-publicFiles.push("games/physics-station.html");
+publicFiles.push("games/physics-station.html", "games/new-year-express.html", "games/new-year-express/game.js", "games/new-year-express/game.css", "games/railway-new-year.webp", "games/station-midnight.webp", "games/station-first-morning.webp", "scripts/test-new-year-express.mjs");
 publicFiles.push("tasks/lever-equilibrium.html", "tasks/lever-equilibrium.js");
 publicFiles.push("tasks/mechanical-energy.html", "tasks/mechanical-energy.js", "tasks/guided-practice.js", "tasks/guided-practice.css");
 publicFiles.push("tasks/momentum-practice.html", "tasks/momentum-practice.js", "tasks/momentum-force-graph.png", "tasks/guided-levels.css");
@@ -27,6 +27,7 @@ for (const file of publicFiles) {
 }
 const gamesPage = fs.readFileSync(path.join(root, "games.html"), "utf8");
 if (!gamesPage.includes('href="games/physics-station.html"')) throw new Error("Нет ссылки на «Физическую станцию» в разделе игр.");
+if (!gamesPage.includes('href="games/new-year-express.html"')) throw new Error("Нет ссылки на новогодний квест в разделе игр.");
 if (!gamesPage.includes('href="games/formula-blitz.html"')) throw new Error("Нет ссылки на «Формульный блиц» в разделе игр.");
 const formulaBlitz = fs.readFileSync(path.join(root, "games", "formula-blitz.html"), "utf8");
 if (!formulaBlitz.includes("Формульный блиц") || !formulaBlitz.includes('id="arcade-app"') || /__ARCADE_DATA__|__KATEX_CSS__|__KATEX_JS__/.test(formulaBlitz)) {
@@ -133,3 +134,5 @@ if (fs.existsSync(privatePath)) {
   for (const key of privateKeys.keys()) if (!publicQuestionKeys.has(key)) throw new Error(`Лишний или устаревший приватный ключ: ${key}`);
 }
 console.log(`PASS: ${catalog.activities.length} карточек, ${publicQuestionKeys.size} вопросов, приватные ответы не опубликованы.`);
+
+await import("./test-new-year-express.mjs");
