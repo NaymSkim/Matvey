@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#132437">
+  <title>Операция «Новый год» · Физическая станция</title>
+  <link rel="stylesheet" href="new-year-express/game.css">
+  <script defer src="new-year-express/game.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="physics-station.html"><span class="brand-icon">❄</span><span>Физическая станция<small>Новогодний спецвыпуск</small></span></a>
+    <div class="header-actions">
+      <button id="audio-toggle" class="subtle" aria-pressed="false" title="Выбрать музыку с устройства">♫ <span>Музыка</span></button>
+      <input id="audio-file" type="file" accept="audio/*" hidden aria-label="Выбрать аудиофайл">
+      <span class="teacher-badge" id="teacher-badge" hidden>Преподаватель</span>
+      <div class="timer" aria-label="Осталось времени"><span>До полуночи</span><strong id="time">60:00</strong></div>
+      <button class="subtle icon-button" id="pause" aria-label="Пауза" title="Пауза">Ⅱ</button>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="intro" class="intro">
+      <div class="cover">
+        <img src="new-year-express/station.webp" alt="Праздничная заснеженная железнодорожная станция">
+        <div class="cover-shade"></div>
+        <div class="cover-content">
+          <span class="tag">Северная станция · 31 декабря</span>
+          <h1>Операция<br>«Новый год»</h1>
+          <p>Праздничный экспресс застрял в горах.<br>До полуночи — один час. Ты главный инженер!</p>
+          <button id="start" class="primary big">Принять вызов <span>→</span></button>
+          <div class="intro-meta"><span>5 миссий</span><span>60 минут</span><span>3 подсказки</span></div>
+        </div>
+      </div>
+      <div class="intro-message"><span class="radio-icon">📻</span><div><b>Радиограмма диспетчера</b><p>«Связь восстановлена! Железнодорожные пути заблокированы, отопление отключилось, локомотив неисправен. Без экспресса город останется без подарков. Рассчитываем на тебя!»</p></div></div>
+    </section>
+    <section id="game" class="game-layout" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-head"><span>Карта экспедиции</span><strong id="mission-progress">0 / 5</strong></div>
+        <div class="progress-track"><div id="progress-bar"></div></div>
+        <div id="mini-map" class="mini-map" aria-label="Карта Северной станции"></div>
+        <div id="mission-list" class="mission-list"></div>
+        <div class="inventory">
+          <div class="sidebar-head"><span>Код от башни</span><span>🔒</span></div>
+          <div id="digits" class="digits"></div>
+          <div class="sidebar-head hint-head"><span>Жетоны помощи</span><strong id="hints-left">3</strong></div>
+          <div id="tokens" class="tokens"></div>
+        </div>
+        <button id="home" class="subtle home-button">← На титульный экран</button>
+        <details id="teacher-panel" class="teacher-panel" hidden><summary>Пульт учителя</summary><div id="teacher-content"></div></details>
+      </aside>
+      <div class="main-panel">
+        <div id="scene" class="scene">
+          <img id="scene-img" src="new-year-express/station.webp" alt="">
+          <div class="scene-gradient"></div>
+          <div class="scene-text"><span id="scene-kicker" class="tag"></span><h1 id="mission-title"></h1><p id="mission-story"></p></div>
+          <div id="scene-status" class="scene-status"></div>
+        </div>
+        <div id="mission-content"></div>
+      </div>
+    </section>
+    <section id="final" hidden></section>
+  </main>
+  <footer><span>Физическая станция · зимний экспресс</span><a href="physics-station.html">Вернуться к ежедневным заданиям</a></footer>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <audio id="music" loop preload="none"></audio>
+</body>
+</html>
