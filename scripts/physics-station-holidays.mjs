@@ -13,6 +13,7 @@ const styles = `
 const banner = `
     <aside class="holiday-entry" aria-label="Праздничные спецвыпуски">
       <a id="holiday-link" href="./physics-station-holidays.html">🎆 Новогодние спецвыпуски →</a>
+      <a id="express-link" href="./new-year-express.html">🚂 Операция «Новый год» · квест на час →</a>
       <span>31 декабря и 1 января по московскому времени</span>
     </aside>
 `;
@@ -41,7 +42,10 @@ export function addPhysicsStationHolidays(html) {
     [awardEnd, awardEnd + `,
         ["🎆", "Хранитель полуночи", "Заверши спецвыпуск 31 декабря", holidayAwards.midnight?.completed === true],
         ["🌅", "Первый рейс", "Заверши спецвыпуск 1 января", holidayAwards.morning?.completed === true]`],
-    [originalDraw, `    if (preview) ui["holiday-link"].search = "?preview=teacher";
+    [originalDraw, `    if (preview) {
+      ui["holiday-link"].search = "?preview=teacher";
+      ui["express-link"].search = "?preview=teacher";
+    }
     window.addEventListener("pageshow", drawChecklist);
     window.addEventListener("storage", event => {
       if (event.key === ${JSON.stringify(holidayStorageKey)}) drawChecklist();
