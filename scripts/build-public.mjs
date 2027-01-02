@@ -5,6 +5,7 @@ import { build } from "esbuild";
 import { addPhysicsStationGuides } from "./physics-station-guides.mjs";
 import { addPhysicsStationRailway } from "./physics-station-railway.mjs";
 import { addPhysicsStationHolidays } from "./physics-station-holidays.mjs";
+import { addPhysicsStationJanuary } from "./physics-station-january.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -29,10 +30,11 @@ fs.cpSync(path.join(root, "guides", "formulas"), path.join(dist, "guides", "form
 const stationPath = path.join("games", "physics-station.html");
 const stationHtml = fs.readFileSync(path.join(root, stationPath), "utf8");
 const stationWithRailway = addPhysicsStationRailway(addPhysicsStationGuides(stationHtml));
-fs.writeFileSync(path.join(dist, stationPath), addPhysicsStationHolidays(stationWithRailway));
+const stationWithHolidays = addPhysicsStationHolidays(stationWithRailway);
+fs.writeFileSync(path.join(dist, stationPath), addPhysicsStationJanuary(stationWithHolidays));
 for (const game of [
   "railway-new-year.webp", "physics-station-holidays.html", "physics-station-holidays.css", "physics-station-holidays.js",
-  "station-midnight.webp", "station-first-morning.webp",
+  "station-midnight.webp", "station-first-morning.webp", "station-january-village.webp",
   "formula-blitz.html", "field.html", "goldberg.html", "alchemy.html", "pressure-duel.html", "physics-detective.html",
 ]) {
   fs.copyFileSync(path.join(root, "games", game), path.join(dist, "games", game));
